@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Painel RVB</title>
+<title>Acesso restrito</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1533A3">
@@ -160,11 +160,13 @@
 .previa{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}.previa img{width:140px;height:140px;object-fit:cover;border-radius:8px;border:1px solid #e3e8f0}
 .previa .txt{flex:1;font-size:13px}.previa .acoes{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 body.so-meu .sc{display:none}
+/* antes do login não aparece nada do sistema (Luis, 24/11/2026): nem topo, nem abas, nem dica de quem pode entrar */
+.top[hidden], .tabs[hidden] { display:none !important; }
 </style>
 </head>
 <body>
 
-<div class="top"><div class="top-in">
+<div class="top" hidden><div class="top-in">
   <img src="../logo.png" alt="RVB" onerror="this.style.display='none'">
   <div class="t">Painel RVB</div>
   <div class="tabs" id="tabs" hidden>
@@ -183,12 +185,14 @@ body.so-meu .sc{display:none}
 <main>
   <div class="painel on" id="p-login">
     <div class="card login">
-      <h2 style="margin:0 0 4px">Entrar</h2>
-      <p class="muted small" style="margin:0 0 10px">Só e-mails @rvb.com.br cadastrados.</p>
+      <h2 style="margin:0 0 10px">Acesso restrito</h2>
+      <button class="btn primario" id="entrarGoogle" style="width:100%">Entrar com Google</button>
+      <!-- senha: fica só até toda a equipe entrar pelo Google uma vez (Luis, 24/11/2026); depois sai da tela e é desligada no Supabase -->
+      <details style="margin-top:12px"><summary class="muted small" style="cursor:pointer">Entrar com senha</summary>
       <label>E-mail<input type="email" id="lemail" autocomplete="username"></label>
       <label>Senha<input type="password" id="lsenha" autocomplete="current-password"></label>
-      <button class="btn primario" id="entrar">Entrar</button>
-      <button class="btn" id="entrarGoogle" hidden style="margin-top:8px;width:100%">Entrar com Google</button>
+      <button class="btn" id="entrar">Entrar</button>
+      </details>
       <div class="erro" id="lerro"></div>
     </div>
   </div>
@@ -206,7 +210,8 @@ body.so-meu .sc{display:none}
         <option value="fora_catalogo">Fora do catálogo (não é inflável)</option>
       </select>
       <select id="fCons"><option value="">Todos os consultores</option></select>
-      <select id="fDias"><option value="hoje">Hoje</option><option value="ontem">Ontem</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="365">1 ano</option></select>
+      <select id="fDias"><option value="hoje">Hoje</option><option value="ontem">Ontem</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="365">1 ano</option><option value="datas">Escolher datas…</option></select>
+      <span id="fDatas" hidden><input type="date" id="fDe" aria-label="Data inicial"> <span class="muted small">até</span> <input type="date" id="fAte" aria-label="Data final"></span>
       <input type="search" id="fBusca" placeholder="Buscar nome, empresa, telefone, e-mail…">
       <button class="btn" id="csv">Exportar CSV</button>
       <span class="muted small" id="cont"></span>
@@ -324,13 +329,13 @@ const dt = (s) => s ? new Date(s).toLocaleString('pt-BR', { day:'2-digit', month
 const PERGUNTAS = { 0:'abriu', 1:'nome (parou no WhatsApp)', 2:'WhatsApp/e-mail (parou na empresa)', 3:'empresa (parou no objetivo)', 4:'objetivo (parou no prazo)', 5:'prazo (parou no CNPJ)', 6:'CNPJ (parou na cidade)', 7:'cidade (parou no resumo)', 8:'completo' };
 const PD = 'https://rvb.pipedrive.com';
 let CONS = [], LEADS = [], DEPS = [], PODE_APAGAR = false, SOU_LUIS = false, VE_TUDO = false;
-const APAGADORES = ['luis@rvb.com.br', 'silvestre@rvb.com.br'];
+const APAGADORES = ['luis@rvb.com.br', 'silvestre@rvb.com.br', 'marketing@rvb.com.br'];
 
 /* ---------- login ---------- */
 async function entrar() {
   $('#lerro').textContent = '';
   const { error } = await sb.auth.signInWithPassword({ email: $('#lemail').value.trim(), password: $('#lsenha').value });
-  if (error) { $('#lerro').textContent = 'Não deu: ' + (error.message === 'Invalid login credentials' ? 'e-mail ou senha errados.' : error.message); return; }
+  if (error) { $('#lerro').textContent = 'Não foi possível entrar.'; return; }
 }
 $('#entrar').addEventListener('click', entrar);
 $('#entrarGoogle').addEventListener('click', async () => {
@@ -343,6 +348,7 @@ $('#sair').addEventListener('click', () => sb.auth.signOut());
 sb.auth.onAuthStateChange((_e, sess) => {
   const ok = !!sess && /@rvb\.com\.br$/i.test(sess.user.email || '');
   $('#p-login').classList.toggle('on', !ok);
+  document.querySelector('.top').hidden = !ok; document.title = ok ? 'Painel RVB' : 'Acesso restrito';
   $('#tabs').hidden = !ok; $('#sair').hidden = !ok; if (!ok) $('#avisos').hidden = true;
   $('#who').textContent = ok ? sess.user.email : '';
   PODE_APAGAR = ok && APAGADORES.includes((sess.user.email || '').toLowerCase());
@@ -384,6 +390,15 @@ async function carregarLeads() {
   let q = sb.from('leads').select('*');
   if (v === 'hoje') q = q.gte('criado_em', meiaNoite(0));
   else if (v === 'ontem') q = q.gte('criado_em', meiaNoite(1)).lt('criado_em', meiaNoite(0));
+  else if (v === 'datas') {
+    /* período escolhido (Luis, 25/11/2026): do começo do primeiro dia ao fim do último, no horário de quem está olhando */
+    let de = $('#fDe').value, ate = $('#fAte').value;
+    if (!de && !ate) return;
+    if (!de) de = ate; if (!ate) ate = de;
+    if (de > ate) [de, ate] = [ate, de];
+    const fim = new Date(ate + 'T00:00:00'); fim.setDate(fim.getDate() + 1);
+    q = q.gte('criado_em', new Date(de + 'T00:00:00').toISOString()).lt('criado_em', fim.toISOString());
+  }
   else q = q.gte('criado_em', new Date(Date.now() - Number(v) * 86400000).toISOString());
   const { data, error } = await q.order('criado_em', { ascending: false }).limit(2000);
   if (error) { $('#tb').innerHTML = `<tr><td colspan="10" class="erro">${esc(error.message)}</td></tr>`; return; }
@@ -410,7 +425,13 @@ $('#fBusca').addEventListener('input', () => {
     if (LEADS_FORA.length) renderLeads();
   }, 350);
 });
-$('#fDias').addEventListener('change', carregarLeads);
+$('#fDias').addEventListener('change', () => {
+  const datas = $('#fDias').value === 'datas';
+  $('#fDatas').hidden = !datas;
+  if (datas && !$('#fDe').value && !$('#fAte').value) { const h = new Date(); h.setMinutes(h.getMinutes() - h.getTimezoneOffset()); $('#fDe').value = $('#fAte').value = h.toISOString().slice(0, 10); }
+  carregarLeads();
+});
+['#fDe', '#fAte'].forEach(s => $(s).addEventListener('change', carregarLeads));
 
 function statusDe(L) {
   if (L.tipo === 'contato' || L.status === 'contato') return ['contato', 'Contato' + (L.departamento ? ' · ' + (DEPS.find(d => d.id === L.departamento)?.label || L.departamento) : ''), 'cont'];
@@ -442,15 +463,17 @@ function renderLeads() {
     const cons = CONS.find(c => c.id === L.consultora_id);
     const Q = L.qualificacao || {};
     const pdLink = L.pipedrive_deal_id ? `<a href="${PD}/deal/${L.pipedrive_deal_id}" target="_blank" rel="noopener">negócio</a>` : L.pipedrive_lead_id ? `<a href="${PD}/leads/inbox/${L.pipedrive_lead_id}" target="_blank" rel="noopener">lead</a>` : '<span class="muted">–</span>';
-    const origem = (L.origem_pagina || '').replace(/^\/produtos\//, '').replace(/\/$/, '') || 'site';
-    const utm = L.utms && L.utms.utm_source ? ' · ' + L.utms.utm_source : '';
+    // 27/11/2026 (Luis: "do jeito que chega na GoBanners está melhor"): canal + página, ex. "Google Ads · /produtos/tenda-inflavel"
+    const canalL = canalDe(L), pagL = paginaDe(L);
+    const origem = (canalL === 'Direto / sem origem' ? 'Direto' : canalL) + ' · ' + (pagL === '/' ? 'início' : /instagram-bio$/i.test(pagL) ? 'link da bio' : pagL);   // instagram-bio é o chat aberto pelo link da bio, não página de produto
+    const utm = '';
     return `<tr class="linha" data-id="${esc(L.session_id)}">
       <td class="small">${dt(L.criado_em)}</td><td><b>${esc(L.nome || '–')}</b>${L.nome_digitado ? `<span class="aviso">escreveu: ${esc(L.nome_digitado)}</span>` : ''}</td><td>${esc(L.empresa || (L.pessoa_fisica ? 'pessoa física' : '–'))}${L.empresa_digitada ? `<span class="aviso">escreveu: ${esc(L.empresa_digitada)}</span>` : ''}</td>
       <td class="oc small">${L.whatsapp ? `<a href="https://wa.me/${L.ddi && L.ddi !== '55' ? L.ddi : '55'}${esc(L.whatsapp)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(fone(L.whatsapp))}</a>` : '–'}</td>
       <td class="oc small">${esc(L.produto_nome || '–')}</td><td><span class="tag ${cls}">${esc(lab)}</span></td>
       <td class="oc sc">${Q.potencial ? `<span class="tag">${esc(Q.potencial)}</span>` : ''}</td>
       <td>${esc(cons ? cons.nome : (L.consultora_id || '–'))}</td>
-      <td class="oc small muted">${esc(origem + utm)}</td><td onclick="event.stopPropagation()">${pdLink}</td></tr>`;
+      <td class="oc small muted" title="${esc((L.utms && (L.utms.utm_campaign || '')) ? 'Campanha: ' + L.utms.utm_campaign + (L.utms.utm_term ? ' · Palavra: ' + L.utms.utm_term : '') : '')}">${esc(origem + utm)}</td><td onclick="event.stopPropagation()">${pdLink}</td></tr>`;
   }).join('') || '<tr><td colspan="10" class="muted">Nada nesse filtro.</td></tr>';
 }
 const kpi = (n, l) => `<div class="card kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`;
@@ -699,7 +722,7 @@ async function carregarPrevias(t) {
   }
   if (!lista.length) { box.hidden = true; box.innerHTML = ''; return; }
   box.hidden = false;
-  box.innerHTML = lista.map(p => (p.status === 'enviada' ? `<details class="previa-min"><summary>🎨 Prévia já enviada ao cliente · ver ou refazer</summary>` : '') + `<div class="previa" data-id="${p.id}">
+  box.innerHTML = lista.map(p => (p.status === 'enviada' ? `<details class="previa-min"><summary>🎨 Prévia já enviada ao cliente · ver ou refazer</summary>` : '') + `<div class="previa" data-id="${p.id}" data-desc="${esc(p.descricao || '')}">
       ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener"><img src="${esc(p.url)}" alt=""></a>` : '<div class="muted small" style="width:140px">gerando…</div>'}
       <div class="txt"><b>🎨 Prévia visual ${p.status === 'gerando' ? '(gerando)' : p.status === 'erro' ? '(falhou)' : p.status === 'enviada' ? 'já enviada ao cliente' : 'pronta para aprovar'}</b><div class="muted small">${esc(p.descricao || '')}</div>
         ${p.status === 'erro' ? `<div class="erro small">${esc(p.erro || '')}</div>` : ''}
@@ -722,7 +745,7 @@ async function carregarPrevias(t) {
     const el = b.closest('.previa'); const id = el.dataset.id; const url = el.querySelector('img')?.src; if (!url) return;
     b.disabled = true; $('#cErro').textContent = 'Preparando a imagem…';
     try {
-      const base64 = await marcarPrevia(url);
+      const base64 = await marcarPrevia(url, rotuloDaPrevia(el.dataset.desc || ''));
       const r = await chamarFn({ acao: 'previa', telefone: t, id, decisao: 'enviar', base64 });
       $('#cErro').textContent = r.ok ? '' : (r.erro || 'não deu');
     } catch (e) { $('#cErro').textContent = 'Não consegui montar a imagem: ' + e; }
@@ -730,14 +753,25 @@ async function carregarPrevias(t) {
   }));
 }
 /* desenha a marca d'água (faixa inferior + logo) e devolve JPEG base64 */
-async function marcarPrevia(url) {
+/* produto e medida na faixa (Luis, 23/11/2026: "não tem o tamanho da tenda"): tirado da descrição da prévia; sem medida clara, só o produto */
+function rotuloDaPrevia(d) {
+  const t = String(d).toLowerCase();
+  const lados = t.match(/(\d(?:[.,]\d)?)\s*(?:m|metros)?\s*[x×]\s*(\d(?:[.,]\d)?)/);
+  const altura = t.match(/(\d(?:[.,]\d{1,2})?)\s*(?:m\b|metros?)/);
+  if (/\btendas?\b|gazebo/.test(t)) return 'Tenda inflável' + (lados ? ` ${lados[1].replace('.', ',')}×${lados[2].replace('.', ',')} m` : '');
+  if (/bal[ãa]o|roof ?top|blimp/.test(t)) return 'Balão inflável' + (altura ? ` ${altura[1].replace('.', ',')} m` : '');
+  if (/portal/.test(t)) return 'Portal inflável';
+  if (/r[ée]plica|mascote|totem|t[úu]nel/.test(t)) return 'Inflável personalizado';
+  return '';
+}
+async function marcarPrevia(url, rotulo) {
   const img = await new Promise((ok, erro) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => erro('imagem não carregou'); i.src = url + (url.includes('?') ? '&' : '?') + 'cb=' + Date.now(); });
   const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d');
   g.drawImage(img, 0, 0);
   const h = Math.round(c.height * 0.085), y = c.height - h;
   g.fillStyle = 'rgba(16,24,40,0.78)'; g.fillRect(0, y, c.width, h);
   const fs = Math.round(h * 0.34); g.fillStyle = '#fff'; g.font = `600 ${fs}px Poppins, Arial, sans-serif`; g.textBaseline = 'middle';
-  g.fillText('PRÉVIA CONCEITUAL · RVB Balões', Math.round(c.width * 0.03), y + h * 0.36);
+  g.fillText((rotulo ? rotulo + ' · ' : '') + 'PRÉVIA CONCEITUAL · RVB Balões', Math.round(c.width * 0.03), y + h * 0.36);
   g.font = `${Math.round(fs * 0.72)}px Poppins, Arial, sans-serif`; g.fillStyle = 'rgba(255,255,255,0.85)';
   g.fillText('Imagem ilustrativa gerada por IA. O layout final é feito pela nossa equipe e aprovado por você antes da produção.', Math.round(c.width * 0.03), y + h * 0.72);
   try {
@@ -922,13 +956,14 @@ function renderNumeros() {
 /* ---------- canal × página (30/10/2026: antes os dois apareciam misturados em "Por origem") ---------- */
 function canalDe(L) {
   const u = L.utms || {}, s = String(u.utm_source || u.ref || '').toLowerCase(), m = String(u.utm_medium || '').toLowerCase();   // sem UTM: site de onde veio (ref)
+  if (u.gclid || u.gbraid || u.wbraid) return 'Google Ads';   // clique de anúncio do Google, mesmo sem utm (27/11/2026)
   if (!s) return 'Direto / sem origem';
   if (/google/.test(s)) return /cpc|ppc|paid|ads/.test(m) ? 'Google Ads' : 'Google orgânico';
   if (/instagram|^ig$/.test(s)) return 'Instagram';
   if (/facebook|^fb$|meta/.test(s)) return 'Facebook';
   if (/chatgpt|openai/.test(s)) return 'ChatGPT';
   if (/perplexity|gemini|copilot|claude/.test(s)) return 'Outras IAs';
-  if (/bing|yahoo|duckduck/.test(s)) return 'Outros buscadores';
+  if (/bing|yahoo|duckduck|brave|ecosia|startpage/.test(s)) return 'Outros buscadores';
   if (/whats/.test(s)) return 'WhatsApp';
   if (/mail|rdstation|rd_station/.test(s)) return 'E-mail';
   if (/indica/.test(s)) return 'Indicação';
@@ -974,7 +1009,7 @@ function tabelaFunil(grupos) {
     linhas.map(([k, g]) => `<tr><td><b>${esc(k)}</b></td><td>${g.c}</td><td>${g.q} <span class="muted small">${pct(g.q, g.c)}</span></td><td>${g.p} <span class="muted small">${pct(g.p, g.c)}</span></td><td>${g.w}</td><td>${g.v ? fmtR(g.v) : '–'}</td><td>${pct(g.w, g.c)}</td><td>${g.w ? fmtR(g.v / g.w) : '–'}</td></tr>`).join('') + '</tbody></table>';
 }
 async function renderFunil() {
-  const per = { hoje: 'hoje', ontem: 'ontem', '30': 'últimos 30 dias', '90': 'últimos 90 dias', '365': 'último ano' }[$('#fDias').value] || '';
+  const per = { hoje: 'hoje', ontem: 'ontem', '30': 'últimos 30 dias', '90': 'últimos 90 dias', '365': 'último ano' }[$('#fDias').value] || (() => { const f = d => d ? d.split('-').reverse().join('/') : ''; const de = $('#fDe').value || $('#fAte').value, ate = $('#fAte').value || de; return de === ate ? f(de) : f(de) + ' a ' + f(ate); })();
   document.querySelectorAll('.fPer').forEach(e => e.textContent = per);
   const comp = LEADS.filter(L => L.tipo !== 'contato' && L.status === 'completo');
   const ids = [...new Set(comp.map(L => L.pipedrive_deal_id).filter(Boolean))];
