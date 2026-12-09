@@ -162,6 +162,127 @@
 body.so-meu .sc{display:none}
 /* antes do login não aparece nada do sistema (Luis, 24/11/2026): nem topo, nem abas, nem dica de quem pode entrar */
 .top[hidden], .tabs[hidden] { display:none !important; }
+  /* ---------- aba Metas (02/12/2026) ---------- */
+  .mt-wrap { display:grid; gap:18px; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); align-items:start; }
+  .mt-col { display:grid; gap:12px; }
+  .mt-head { display:flex; align-items:center; gap:12px; }
+  .mt-av { width:44px; height:44px; border-radius:50%; background:var(--soft); color:var(--blue); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; position:relative; overflow:hidden; flex:none; }
+  .mt-av img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .mt-topo { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; font-size:14px; color:var(--muted); }
+  .mt-topo select { font:inherit; font-weight:600; color:var(--navy); padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  .mt-head .n { font-weight:800; font-size:19px; line-height:1.1; } .mt-head .s { font-size:13px; color:var(--muted); }
+  .mt-card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 18px; }
+  .mt-card.bateu { border-color:var(--green); background:#F1FAF5; }
+  .mt-lbl { font-size:13px; color:var(--muted); display:flex; justify-content:space-between; gap:8px; }
+  .mt-big { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-top:2px; }
+  .mt-big .v { font-size:30px; font-weight:800; line-height:1.15; font-variant-numeric:tabular-nums; } .mt-big .v small { font-size:14px; font-weight:500; color:var(--muted); }
+  .mt-big .p { font-size:26px; font-weight:800; color:var(--green); white-space:nowrap; }
+  .mt-bar { position:relative; height:16px; border-radius:8px; background:#E9EEF5; margin:12px 0 8px; }
+  .mt-bar i { display:block; height:100%; border-radius:8px; background:var(--green); min-width:4px; transition:width .6s; }
+  .mt-bar.mes i { background:var(--blue); }
+  .mt-bar b { position:absolute; top:-5px; width:3px; height:26px; background:var(--navy); border-radius:2px; }
+  .mt-emp { margin-bottom:16px; }
+  .mt-emp .mt-bar { height:20px; border-radius:10px; margin:30px 0 8px; } .mt-emp .mt-bar i { border-radius:10px; background:var(--blue); }
+  .mt-emp .mt-bar b { top:-6px; height:32px; } .mt-emp .mt-bar b span { position:absolute; bottom:34px; left:50%; transform:translateX(-50%); font-size:11px; font-weight:600; color:var(--muted); white-space:nowrap; }
+  .mt-emp .mt-bar b:last-child span { left:auto; right:-2px; transform:none; }
+  .mt-emp .mt-bar b.mira { background:var(--green); width:4px; } .mt-emp .mt-bar b.mira span { color:var(--navy); }
+  .mt-graf { width:100%; height:auto; display:block; margin-top:6px; } .mt-graf text { font-size:8.5px; fill:#6B7A90; }
+  .mt-leg { display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin:4px 0 10px; } .mt-leg i { display:inline-block; width:18px; height:3px; border-radius:2px; vertical-align:middle; margin-right:6px; }
+  .mt-pes { display:grid; gap:6px; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); } .mt-pes div { background:var(--soft); border-radius:10px; padding:8px 12px; font-size:13px; display:flex; justify-content:space-between; gap:8px; } .mt-pes b { font-variant-numeric:tabular-nums; }
+  .mt-row { display:flex; justify-content:space-between; gap:8px; font-size:14px; } .mt-row .mt-m { color:var(--muted); white-space:nowrap; }
+  .mt-kpis { display:grid; gap:10px; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .mt-kpi { background:var(--soft); border-radius:12px; padding:10px 12px; } .mt-kpi .l { font-size:12px; color:var(--muted); } .mt-kpi .v { font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .mt-deg { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:6px; }
+  .mt-deg div { border:1px dashed var(--line); border-radius:10px; padding:8px 10px; font-size:13px; } .mt-deg div.ok { border-style:solid; border-color:var(--green); background:#F1FAF5; }
+  .mt-deg b { display:block; font-size:15px; }
+  .mt-sem { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 0; border-top:1px solid var(--line); font-size:14px; } .mt-sem:first-of-type { border-top:0; }
+  .mt-pill { font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; white-space:nowrap; background:#EEF1F5; color:var(--muted); }
+  .mt-pill.batida, .mt-pill.recuperada { background:#DDF3E6; color:#146B3D; } .mt-pill.andamento { background:var(--soft); color:var(--blue); }
+  .mt-pill.recuperavel { background:#FFF1CC; color:#7A5200; } .mt-pill.perdida { background:#FDE3E9; color:#A8002A; }
+  body.so-meu #p-numeros > :not(#ind27) { display:none; }
+  .in-sep { margin:26px 0 12px; }
+  .in-tit { display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; margin:0 0 4px; }
+  .in-tit h2 { margin:0; } .in-sub { font-size:14px; color:var(--muted); margin:0 0 14px; }
+  .in-grid { display:grid; gap:18px; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); align-items:start; }
+  .in-num { font-size:34px; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; } .in-num small { font-size:14px; font-weight:500; color:var(--muted); }
+  .in-trilho { position:relative; height:14px; border-radius:7px; background:#E9EEF5; margin:30px 0 26px; }
+  .in-trilho i { position:absolute; top:0; bottom:0; border-radius:7px; background:var(--green); }
+  .in-trilho i.ruim { background:#E0526E; } .in-trilho i.neutro { background:#B9C4D6; }
+  .in-trilho b { position:absolute; top:-6px; width:3px; height:26px; background:var(--navy); border-radius:2px; }
+  .in-trilho b span { position:absolute; left:50%; transform:translateX(-50%); font-size:11px; font-weight:600; color:var(--muted); white-space:nowrap; }
+  .in-trilho b span.c { top:-17px; } .in-trilho b span.e { top:28px; }
+  .in-trilho u { position:absolute; top:-4px; width:22px; height:22px; margin-left:-11px; border-radius:50%; background:#fff; border:5px solid var(--blue); box-sizing:border-box; }
+  .in-pill { font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; white-space:nowrap; background:var(--soft); color:var(--blue); }
+  .in-pill.ok { background:#DDF3E6; color:#146B3D; } .in-pill.ruim { background:#FDE3E9; color:#A8002A; }
+  .ft-bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+  .ft-bar select, .ft-bar input { font:inherit; padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; } .ft-bar input { flex:1; min-width:220px; }
+  .ft-sel { font-size:14px; display:flex; gap:8px; align-items:center; }
+  .ft-grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); }
+  .ft-card { background:#fff; border:2px solid var(--line); border-radius:14px; overflow:hidden; cursor:pointer; display:flex; flex-direction:column; }
+  .ft-card.off { border-color:#E0526E; background:#FFF5F7; } .ft-card.off img { opacity:.45; }
+  .ft-card.luz { border-color:#E0A800; }
+  .ft-falta { margin-bottom:16px; } .ft-falta summary { cursor:pointer; font-weight:800; font-size:17px; } .ft-falta table { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; }
+  .ft-falta th { text-align:left; font-size:12px; color:var(--muted); font-weight:600; padding:6px 8px; border-bottom:1px solid var(--line); } .ft-falta td { padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .ft-falta td.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; } .ft-falta .oq { color:var(--muted); }
+  .ft-form { display:grid; grid-template-columns:260px 1fr; gap:18px; margin-bottom:16px; align-items:start; }
+  .ft-drop { border:2px dashed var(--line); border-radius:14px; min-height:220px; display:flex; align-items:center; justify-content:center; text-align:center; padding:12px; cursor:pointer; color:var(--muted); font-size:14px; background:#F7F9FC; }
+  .ft-drop.sobre { border-color:var(--blue); background:var(--soft); } .ft-drop img { max-width:100%; max-height:260px; border-radius:10px; }
+  .ft-campos { display:grid; gap:10px; grid-template-columns:1fr 1fr; } .ft-campos label { display:grid; gap:4px; font-size:13px; color:var(--muted); }
+  .ft-campos input:not([type=checkbox]), .ft-campos select { font:inherit; padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--navy); }
+  .ft-campos .ft-chk { display:flex; align-items:center; gap:8px; grid-column:1/-1; color:var(--navy); font-size:14px; } .ft-campos .ft-acoes { grid-column:1/-1; align-items:center; }
+  @media (max-width:760px) { .ft-form { grid-template-columns:1fr; } .ft-campos { grid-template-columns:1fr; } }
+  .ft-ed label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; } .ft-ed input { width:100%; box-sizing:border-box; margin-top:2px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:13px; color:var(--navy); }
+  .ft-acoes { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; } .ft-acoes .btn { padding:5px 10px; font-size:12.5px; }
+  .ft-tag { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#FFF1CC; color:#7A5200; } .ft-tag.off { background:#FDE3E9; color:#A8002A; }
+  .ft-card a { display:block; background:#EEF1F5; } .ft-card img { width:100%; aspect-ratio:1/1; object-fit:contain; display:block; }
+  .ft-card .t { padding:10px 12px 12px; font-size:13px; } .ft-card .t b { display:block; font-size:14px; } .ft-card .t .d { color:var(--muted); margin-top:4px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .ft-card .m { display:flex; justify-content:space-between; gap:6px; font-size:12px; color:var(--muted); margin-top:6px; }
+  .mt-nota { font-size:13px; color:var(--muted); margin:8px 0 0; }
+  @media (max-width:760px) { .mt-kpis { grid-template-columns:1fr 1fr; } .mt-big .v { font-size:25px; } }
+  /* ---------- Inteligência (08/12/2026): área da diretoria; os dados vêm da função ic-painel, que confere a permissão no servidor ---------- */
+  .ic-top { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-bottom:14px; }
+  .ic-sub { display:flex; gap:4px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:4px; overflow-x:auto; max-width:100%; }
+  .ic-sub button { border:0; background:transparent; padding:7px 14px; border-radius:999px; font-weight:700; color:var(--muted); cursor:pointer; white-space:nowrap; }
+  .ic-sub button.on { background:var(--blue); color:#fff; }
+  .ic-grid { display:grid; grid-template-columns:1.25fr 1fr; gap:14px; align-items:start; }
+  .ic-col { display:flex; flex-direction:column; gap:14px; min-width:0; }
+  .ic-h { font-size:12.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:700; margin:0 0 10px; }
+  .ic-acao { background:var(--navy); color:#fff; border-radius:14px; padding:16px 18px; display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-bottom:14px; }
+  .ic-acao .l { font-size:12.5px; text-transform:uppercase; letter-spacing:.05em; opacity:.8; font-weight:700; }
+  .ic-acao .t { font-size:20px; font-weight:800; line-height:1.2; }
+  .ic-acao .d { opacity:.9; max-width:70ch; }
+  .ic-acao .btn { margin-left:auto; border-color:#fff; }
+  .ic-trava { display:grid; grid-template-columns:1fr auto; gap:6px 12px; align-items:center; }
+  .ic-etapa { display:grid; grid-template-columns:22px 1fr auto; gap:2px 10px; padding:8px 0; border-top:1px solid var(--line); align-items:start; }
+  .ic-etapa:first-of-type { border-top:0; }
+  .ic-etapa i { width:14px; height:14px; border-radius:50%; border:2px solid var(--line); margin-top:4px; background:#fff; }
+  .ic-etapa.concluido i { background:var(--green); border-color:var(--green); } .ic-etapa.em_andamento i { background:var(--yellow); border-color:var(--yellow); } .ic-etapa.bloqueado i { border-color:var(--coral); }
+  .ic-etapa b { font-weight:700; } .ic-etapa small { grid-column:2/4; color:var(--muted); }
+  .ic-prog { height:8px; background:var(--soft); border-radius:99px; overflow:hidden; margin:0 0 10px; } .ic-prog i { display:block; height:100%; background:var(--green); }
+  .ic-item { padding:8px 0; border-top:1px solid var(--line); display:grid; grid-template-columns:1fr auto; gap:2px 10px; } .ic-item:first-of-type { border-top:0; } .ic-item small { grid-column:1/3; color:var(--muted); }
+  .ic-chips { display:flex; flex-wrap:wrap; gap:6px; } .ic-chips button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 12px; cursor:pointer; font-weight:600; }
+  .ic-conf { display:grid; grid-template-columns:300px 1fr; gap:14px; align-items:start; }
+  .ic-lista { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:auto; max-height:calc(100vh - 190px); position:sticky; top:calc(var(--topH, 62px) + 10px); }
+  .ic-filtros { display:flex; flex-wrap:wrap; gap:6px; padding:10px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; }
+  .ic-filtros button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:4px 10px; cursor:pointer; font-size:13px; font-weight:600; } .ic-filtros button.on { background:var(--soft); border-color:var(--blue); color:var(--blue); }
+  .ic-caso { display:grid; grid-template-columns:1fr auto; gap:2px 8px; padding:9px 12px; border:0; border-bottom:1px solid var(--line); background:#fff; width:100%; text-align:left; cursor:pointer; }
+  .ic-caso:hover, .ic-caso.on { background:#F3F7FF; } .ic-caso small { grid-column:1/3; color:var(--muted); font-size:12.5px; }
+  .ic-det { display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .ic-cab { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; } .ic-cab .t { font-size:20px; font-weight:800; }
+  .ic-mono { font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:12.5px; }
+  .ic-cod { font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:.88em; background:var(--soft); border-radius:5px; padding:0 4px; white-space:nowrap; }
+  .ic-cod.s { background:#FFF3D6; color:#7A5200; outline:1px solid var(--yellow); font-weight:700; }
+  .ic-dl { display:grid; grid-template-columns:max-content 1fr; gap:4px 14px; margin:0; } .ic-dl dt { color:var(--muted); } .ic-dl dd { margin:0; overflow-wrap:anywhere; white-space:pre-wrap; }
+  .ic-msg { display:grid; grid-template-columns:140px 1fr; gap:4px 12px; padding:9px 0 9px 10px; border-top:1px solid var(--line); border-left:4px solid transparent; }
+  .ic-msg:first-of-type { border-top:0; } .ic-msg.s { border-left-color:var(--yellow); background:#FFFCF3; }
+  .ic-msg .meta { font-size:12px; color:var(--muted); } .ic-msg .tx { white-space:pre-wrap; overflow-wrap:anywhere; max-width:78ch; }
+  .ic-msg .orig { grid-column:2; background:#FBF6EC; border-left:3px solid var(--yellow); padding:5px 9px; white-space:pre-wrap; overflow-wrap:anywhere; max-width:78ch; font-size:14px; border-radius:0 8px 8px 0; }
+  .ic-dec textarea { width:100%; min-height:64px; border:1px solid var(--line); border-radius:10px; padding:8px 10px; font:inherit; resize:vertical; }
+  .ic-dec .acoes { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; } .ic-dec .nao { border-color:var(--coral); color:var(--coral); }
+  .ic-aviso { padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:#fff; } .ic-aviso.erro { border-color:var(--coral); color:#9B0026; background:#FFF5F7; } .ic-aviso.bom { border-color:var(--green); color:#146C3B; background:#F1FAF5; }
+  .ic-rol { overflow-x:auto; } .ic-vazio { text-align:center; padding:34px 18px; color:var(--muted); } .ic-vazio b { display:block; color:var(--text); font-size:18px; margin-bottom:4px; }
+  .ic-sec { margin-bottom:14px; } details.ic-tec { border-top:1px solid var(--line); padding:8px 0; } details.ic-tec:first-of-type { border-top:0; } details.ic-tec summary { cursor:pointer; font-weight:700; }
+  @media (max-width:900px) { .ic-grid, .ic-conf { grid-template-columns:1fr; } .ic-lista { position:static; max-height:42vh; } .ic-msg { grid-template-columns:1fr; } .ic-msg .orig { grid-column:1; } .ic-acao .btn { margin-left:0; } }
 </style>
 </head>
 <body>
@@ -172,9 +293,12 @@ body.so-meu .sc{display:none}
   <div class="tabs" id="tabs" hidden>
     <button class="tab on" data-p="conversas">Conversas <span class="badge" id="bConv" hidden>0</span></button>
     <button class="tab" data-p="leads">Leads</button>
+    <button class="tab" data-p="metas">Metas</button>
     <button class="tab" data-p="numeros">Números</button>
+    <button class="tab" data-p="fotos">Fotos</button>
     <button class="tab" data-p="equipe">Consultores</button>
     <button class="tab" data-p="deptos">Departamentos</button>
+    <button class="tab" data-p="intel" hidden>Inteligência</button>
   </div>
   <div class="sp"></div>
   <span class="who" id="who"></span>
@@ -250,7 +374,31 @@ body.so-meu .sc{display:none}
       </div>
     </div>
   </div>
+  <div class="painel" id="p-metas">
+    <div id="metasBox"><p class="muted">Carregando as metas…</p></div>
+  </div>
+
+  <div class="painel" id="p-fotos">
+    <div class="in-tit"><h2>Fotos que o agente envia</h2><span class="muted small" id="ftConta"></span></div>
+    <p class="in-sub">É o catálogo que o agente Luis Felipe usa no WhatsApp. <b>Tirar do agente</b> faz ele parar de enviar a foto na hora. <b>Luz acesa</b> faz a foto sair só quando o cliente falar de iluminação ou de uso à noite.</p>
+    <details class="card ft-falta" id="ftFalta" open hidden><summary>O que falta trazer <span class="muted small" id="ftFaltaRes"></span></summary><div id="ftFaltaCorpo"></div></details>
+    <div class="ft-bar"><select id="ftProd"><option value="">Todos os produtos</option></select><input id="ftBusca" type="search" placeholder="Buscar por cliente, segmento ou produto"><select id="ftEst"><option value="">Todas</option><option value="on">Ligadas</option><option value="off">Fora do agente</option><option value="luz">Luz acesa</option><option value="semmed">Sem medida</option><option value="nova">Adicionadas pelo painel</option></select><button class="btn primario" id="ftNovaBt" hidden>Adicionar foto</button></div>
+    <form class="card ft-form" id="ftForm" hidden>
+      <div class="ft-drop" id="ftDrop"><input type="file" id="ftArq" accept="image/*" hidden><img id="ftPrev" alt="" hidden><span id="ftDropTxt">Clique para escolher a foto ou arraste para cá</span></div>
+      <div class="ft-campos">
+        <label>Produto<select id="ftfProd"><option>Balão inflável</option><option>Tenda inflável</option><option>Portal inflável</option><option>Totem inflável</option><option>Réplica inflável</option><option>Mascote inflável</option><option>Balão rooftop</option><option>Chute a gol inflável</option><option>Túnel inflável</option><option>Painel inflável</option><option>Backdrop inflável</option><optgroup label="GoBanners"><option value="Backdrop (GoBanners)">Backdrop retrátil (GoBanners)</option><option>Wind banner (GoBanners)</option><option>Biruta (GoBanners)</option><option>Bandeira (GoBanners)</option></optgroup></select></label>
+        <label>Cliente ou segmento<input id="ftfSeg" placeholder="Ex.: Ademicon (consórcio)" maxlength="80" required></label>
+        <label>Medida<input id="ftfMed" placeholder="Ex.: 3 m ou 3x3 m" maxlength="30"></label>
+        <label>Quando mandar (opcional)<input id="ftfObs" placeholder="Ex.: na frente da unidade, para cliente de consórcio" maxlength="300"></label>
+        <label class="ft-chk"><input type="checkbox" id="ftfLuz"> Foto com a luz acesa</label>
+        <div class="ft-acoes"><button class="btn primario" type="submit" id="ftSalvar">Salvar no agente</button><button class="btn" type="button" id="ftCancelar">Cancelar</button><span class="muted small" id="ftMsg"></span></div>
+      </div>
+    </form>
+    <div class="ft-grid" id="ftGrid"><p class="muted">Carregando as fotos…</p></div>
+  </div>
   <div class="painel" id="p-numeros">
+    <div id="ind27"><p class="muted">Carregando os indicadores…</p></div>
+    <h2 class="in-sep">Site e formulário</h2>
     <div class="cards" id="kpis2"></div>
     <div class="grade">
       <div class="card"><h3 style="margin-top:0">Leads por dia (30 dias)</h3><div class="dias" id="gDias"></div></div>
@@ -292,6 +440,18 @@ body.so-meu .sc{display:none}
       <tbody id="tbDep"></tbody>
     </table></div>
     <p class="muted small">"Registra no Pipedrive" cria uma atividade para a conta do departamento a cada pedido de contato.</p>
+  </div>
+  <div class="painel" id="p-intel">
+    <div class="ic-top">
+      <div class="ic-sub" id="icSub">
+        <button data-ic-aba="visao" class="on">Visão geral</button>
+        <button data-ic-aba="conferencia">Conferência</button>
+        <button data-ic-aba="analises">Análises</button>
+        <button data-ic-aba="projeto">Projeto</button>
+      </div>
+      <span class="muted small" id="icAtual"></span>
+    </div>
+    <div id="icCorpo"><div class="card muted">Carregando…</div></div>
   </div>
 </main>
 
@@ -355,13 +515,13 @@ sb.auth.onAuthStateChange((_e, sess) => {
   SOU_LUIS = ok && /^(luis|silvestre)@rvb\.com\.br$/i.test(sess.user.email || '');
   // consultora: abas Conversas e Leads, só com o que é dela (o banco é quem filtra). Números, rodízio e departamentos ficam com a administração.
   VE_TUDO = ok && /^(luis|silvestre|lais)@rvb\.com\.br$/i.test(sess.user.email || '');
-  document.querySelectorAll('#tabs .tab').forEach(t => { if (!['conversas', 'leads'].includes(t.dataset.p)) t.hidden = !VE_TUDO; });
+  document.querySelectorAll('#tabs .tab').forEach(t => { if (t.dataset.p === 'intel') { if (!ok) { INTEL_OK = false; $('#icCorpo').innerHTML = ''; } t.hidden = !INTEL_OK; return; } if (!['conversas', 'leads', 'metas', 'numeros', 'fotos'].includes(t.dataset.p)) t.hidden = !VE_TUDO; });
   document.body.classList.toggle('so-meu', ok && !VE_TUDO); $('#fCons').hidden = ok && !VE_TUDO;
   // Conversas é a aba inicial e a última conversa aberta volta sozinha (22/10/2026: "quando saio do painel ele volta para os leads
   // e tenho que entrar de novo na conversa"). O hash guarda a conversa; o app instalado abre sem hash, então também fica no localStorage (12 h).
   if (ok) {
     if (!location.hash) { try { const u = JSON.parse(localStorage.getItem('painel_ultima') || 'null'); if (u && u.h && Date.now() - u.ts < 12 * 3600 * 1000) history.replaceState(null, '', u.h); } catch { /* sem localStorage */ } }
-    { const h = location.hash.replace(/^#/, '').split('/')[0]; mostrar((VE_TUDO ? ['leads', 'numeros', 'equipe', 'deptos'] : ['leads']).includes(h) ? h : 'conversas'); } irPeloLink(); carregarTudo(); avisosEstado().catch(e => console.warn('avisos:', e)); } else { document.querySelectorAll('.painel').forEach(p => p.classList.toggle('on', p.id === 'p-login')); }
+    { const h = location.hash.replace(/^#/, '').split('/')[0]; mostrar((VE_TUDO ? ['leads', 'metas', 'numeros', 'fotos', 'equipe', 'deptos'] : ['leads', 'metas', 'numeros', 'fotos']).includes(h) ? h : 'conversas'); if (location.hash.replace(/^#/, '').split('/')[0] === 'metas') carregarMetas(); if (location.hash.replace(/^#/, '').split('/')[0] === 'numeros') carregarInd(); if (location.hash.replace(/^#/, '').split('/')[0] === 'fotos') carregarFotos(); } irPeloLink(); carregarTudo(); icChecar(); avisosEstado().catch(e => console.warn('avisos:', e)); } else { document.querySelectorAll('.painel').forEach(p => p.classList.toggle('on', p.id === 'p-login')); }
 });
 
 /* ---------- abas ---------- */
@@ -369,11 +529,261 @@ function mostrar(p) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.p === p));
   document.querySelectorAll('.painel').forEach(x => x.classList.toggle('on', x.id === 'p-' + p));
 }
-$('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; if (!VE_TUDO && !['conversas', 'leads'].includes(t.dataset.p)) return;
+$('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; if (t.dataset.p === 'intel') { if (!INTEL_OK) return; mostrar('intel'); icAbrir(); return; } if (!VE_TUDO && !['conversas', 'leads', 'metas', 'numeros', 'fotos'].includes(t.dataset.p)) return;
   // celular (Luis, 20/11/2026): tocar em "Conversas" com uma conversa aberta volta para a lista, sem rolar até a seta; no PC a lista já fica ao lado
   if (t.dataset.p === 'conversas' && matchMedia('(max-width:760px)').matches && document.querySelector('.chat')?.classList.contains('aberta')) { document.querySelector('.chat').classList.remove('aberta'); mostrar('conversas'); window.scrollTo(0, 0); lembrarHash('#conversas'); return; }
-  mostrar(t.dataset.p); lembrarHash(t.dataset.p === 'conversas' ? (CONV ? '#conversas/' + CONV.telefone : '#conversas') : '#' + t.dataset.p); });
+  mostrar(t.dataset.p); if (t.dataset.p === 'metas') carregarMetas(); if (t.dataset.p === 'numeros') carregarInd(); if (t.dataset.p === 'fotos') carregarFotos(); lembrarHash(t.dataset.p === 'conversas' ? (CONV ? '#conversas/' + CONV.telefone : '#conversas') : '#' + t.dataset.p); });
 function lembrarHash(h) { history.replaceState(null, '', h); try { localStorage.setItem('painel_ultima', JSON.stringify({ h, ts: Date.now() })); } catch { /* sem localStorage */ } }
+
+
+/* ---------- metas (02/12/2026): meta da semana e do mês, prêmios e degraus da comissão; a conta vem da função metas ---------- */
+const METAS_FN = SUPABASE_URL + '/functions/v1/metas';
+let METAS_T = null, METAS_MES = '';
+const fmtD = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+const R2 = (v) => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+const ROTULO_SEM = { batida: 'Batida', andamento: 'Em andamento', futura: 'A seguir', recuperada: 'Recuperada', recuperavel: 'Dá para recuperar', perdida: 'Não bateu' };
+function cartaoMetas(m) {
+  const s = m.semanas.find(x => x.estado === 'andamento') || m.semanas.filter(x => x.estado !== 'futura').pop() || m.semanas[0];
+  const pctS = Math.min(100, s.meta ? s.vendido / s.meta * 100 : 0), bateu = s.vendido >= s.meta;
+  const porDia = s.dias_restantes > 0 ? s.falta / s.dias_restantes : s.falta;
+  const escala = m.degraus[2].valor, pctM = Math.min(100, m.vendido_mes / escala * 100);
+  const prox = m.degraus.find(d => m.vendido_mes <= d.valor);
+  const ant = m.semanas[m.semanas.indexOf(s) - 1];
+  const recup = ant && ant.estado === 'recuperavel' ? `<p class="mt-nota"><b>Semana anterior ainda pode ser recuperada:</b> faltam ${R2(ant.recuperar)} nesta semana para levar os dois prêmios (${R2(ant.premio + s.premio)}).</p>` : '';
+  return `<div class="mt-col">
+    <div class="mt-head"><div class="mt-av">${esc(m.nome.charAt(0))}${m.foto ? `<img src="${esc(m.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div><div><div class="n">${esc(m.nome)}</div><div class="s">${m.dias_uteis} dias úteis no mês · ${m.encerrado ? 'mês encerrado' : 'faltam ' + m.dias_restantes}</div></div></div>
+    <div class="mt-card ${bateu ? 'bateu' : ''}">
+      <div class="mt-lbl"><span>Semana de ${fmtD(s.de)} a ${fmtD(s.ate)} · ${s.dias_uteis} dias úteis</span><span>${bateu ? 'Prêmio garantido' : m.encerrado ? 'Prêmio não levado' : 'Prêmio em jogo'}</span></div>
+      <div class="mt-big"><div class="v">${R2(s.vendido)} <small>de ${R2(s.meta)}</small></div><div class="p">${R2(s.premio)}</div></div>
+      <div class="mt-bar"><i style="width:${pctS.toFixed(1)}%"></i></div>
+      <div class="mt-row"><span><b>${bateu ? 'Semana batida. Parabéns!' : m.encerrado ? 'Faltaram ' + R2(s.falta) + ' para bater a semana' : 'Faltam ' + R2(s.falta) + ' para bater a semana'}</b></span><span class="mt-m">${Math.round(s.meta ? s.vendido / s.meta * 100 : 0)}% · ${s.dias_restantes} ${s.dias_restantes === 1 ? 'dia útil' : 'dias úteis'}</span></div>
+      ${recup}
+    </div>
+    <div class="mt-kpis">
+      <div class="mt-kpi"><div class="l">${bateu ? 'Passou da meta em' : m.encerrado ? 'Faltou na semana' : 'Precisa por dia'}</div><div class="v">${R2(bateu ? s.vendido - s.meta : m.encerrado ? s.falta : porDia)}</div></div>
+      <div class="mt-kpi"><div class="l">Negócios ganhos no mês</div><div class="v">${m.negocios}</div></div>
+      <div class="mt-kpi"><div class="l">Prêmios garantidos</div><div class="v">${R2(m.premios_garantidos)} <span class="small muted">de ${R2(m.premios_total)}</span></div></div>
+      <div class="mt-kpi"><div class="l">${m.encerrado ? 'Comissão do mês' : 'Comissão até agora'} (${String(m.comissao_pct).replace('.', ',')}%)</div><div class="v">${R2(m.comissao)}</div></div>
+    </div>
+    <div class="mt-card">
+      <div class="mt-lbl"><span>Meta do mês${m.fim ? ' · até ' + fmtD(m.fim) : ''}</span><span>${String(m.pct_mes).replace('.', ',')}% da meta</span></div>
+      <div class="mt-big"><div class="v" style="font-size:24px">${R2(m.vendido_mes)} <small>de ${R2(m.meta_mes)}</small></div></div>
+      <div class="mt-bar mes"><i style="width:${pctM.toFixed(1)}%"></i>${m.degraus.map(d => `<b style="left:calc(${(d.valor / escala * 100).toFixed(2)}% - 3px)" title="${d.pct}%"></b>`).join('')}</div>
+      <div class="mt-deg">${m.degraus.map(d => `<div class="${m.vendido_mes > d.valor ? 'ok' : ''}"><b>Acima de ${d.pct}%</b>${R2(d.valor)} · comissão de ${String(d.comissao).replace('.', ',')}% · ${R2(d.valor * d.comissao / 100)}</div>`).join('')}</div>
+      <p class="mt-nota">${m.encerrado ? `Mês encerrado em <b>${String(m.pct_mes).replace('.', ',')}%</b> da meta, na faixa de <b>${String(m.comissao_pct).replace('.', ',')}%</b> de comissão.` : prox ? `Faltam <b>${R2(prox.valor - m.vendido_mes)}</b> para ${prox.pct === 100 ? 'a meta do mês' : 'o degrau de ' + prox.pct + '%'}.` : 'Passou de todos os degraus. Comissão no teto de 2,5%.'}</p>
+      ${!m.encerrado && m.ritmo_hoje ? `<p class="mt-nota">Pelo ritmo da meta, hoje seria <b>${R2(m.ritmo_hoje)}</b>: ${m.vendido_mes >= m.ritmo_hoje ? R2(m.vendido_mes - m.ritmo_hoje) + ' à frente' : R2(m.ritmo_hoje - m.vendido_mes) + ' atrás'}. No ritmo atual o mês fecha em <b>${R2(m.projecao)}</b> (${Math.round(m.meta_mes ? m.projecao / m.meta_mes * 100 : 0)}% da meta).</p>` : ''}
+    </div>
+    <div class="mt-card">
+      <div class="mt-lbl"><span>Semanas do mês</span></div>
+      ${m.semanas.map(x => `<div class="mt-sem"><span>${fmtD(x.de)} a ${fmtD(x.ate)} · ${R2(x.vendido)} de ${R2(x.meta)}</span><span class="mt-pill ${x.estado}">${ROTULO_SEM[x.estado] || ''} · ${R2(x.premio)}</span></div>`).join('')}
+      <p class="mt-nota">Semana que não bateu pode ser recuperada: vendendo na semana seguinte o valor das duas somadas, os dois prêmios são pagos.</p>
+    </div>
+  </div>`;
+}
+/* ---------- Números → indicadores de 2027 (perda depois da proposta e proposta com data de retorno) ---------- */
+function trilhoInd(x, menorMelhor) {
+  // escala: do valor de partida (base) até a meta de dezembro, com folga dos dois lados
+  const pts = [x.base, x.meta_jun, x.meta_dez, x.atual ?? x.base], lo = Math.max(0, Math.min(...pts) - 6), hi = Math.min(100, Math.max(...pts) + 6);
+  const pos = (v) => ((menorMelhor ? hi - v : v - lo) / (hi - lo) * 100);
+  const a = x.atual ?? x.base, p0 = pos(x.base), p1 = pos(a), avancou = menorMelhor ? a < x.base : a > x.base;
+  const marca = (v, c, e) => `<b style="left:calc(${pos(v).toFixed(1)}% - 1px)"><span class="c">${c}</span><span class="e">${e}</span></b>`;
+  return `<div class="in-trilho"><i class="${avancou ? '' : new Date() < new Date('2027-01-01T03:00:00Z') ? 'neutro' : 'ruim'}" style="left:${Math.min(p0, p1).toFixed(1)}%;width:${Math.abs(p1 - p0).toFixed(1)}%"></i>${marca(x.base, 'Partida', x.base + '%')}${marca(x.meta_jun, 'Junho', x.meta_jun + '%')}${marca(x.meta_dez, 'Dezembro', x.meta_dez + '%')}<u style="left:${p1.toFixed(1)}%"></u></div>`;
+}
+function cartaoInd(m) {
+  const pc = (v) => v == null ? 'sem dado' : String(v).replace('.', ',') + '%';
+  const bloco = (tit, x, menorMelhor, det, dica) => {
+    const a = x.atual, bateuJ = a != null && (menorMelhor ? a <= x.meta_jun : a >= x.meta_jun), bateuD = a != null && (menorMelhor ? a <= x.meta_dez : a >= x.meta_dez);
+    const piorou = a != null && (menorMelhor ? a > x.base : a < x.base);
+    const falta = a == null ? null : Math.max(0, Math.round((menorMelhor ? a - x.meta_jun : x.meta_jun - a) * 10) / 10);
+    const antes = new Date() < new Date('2027-01-01T03:00:00Z');   // a meta vale a partir de janeiro: até lá o cartão não julga
+    const pill = antes ? ['', 'Começa em janeiro'] : bateuD ? ['ok', 'Meta de dezembro batida'] : bateuJ ? ['ok', 'Meta de junho batida'] : piorou ? ['ruim', 'Abaixo da partida'] : ['', 'No caminho'];
+    return `<div class="mt-card"><div class="mt-lbl"><span>${tit}</span><span class="in-pill ${pill[0]}">${pill[1]}</span></div>
+      <div class="in-num">${pc(a)} <small>${det}</small></div>${trilhoInd(x, menorMelhor)}
+      <p class="mt-nota" style="margin:0">${a == null ? 'Ainda sem negócios para medir.' : antes ? `Hoje está em <b>${pc(a)}</b>. A meta de junho é ${x.meta_jun}% e a contagem começa em janeiro.` : bateuJ ? 'Meta de junho alcançada. Próximo marco: ' + x.meta_dez + '% até dezembro.' : `Faltam <b>${String(falta).replace('.', ',')} pontos</b> para a meta de junho (${x.meta_jun}%).`} ${dica}</p></div>`;
+  };
+  return `<div class="mt-col">
+    <div class="mt-head"><div class="mt-av">${esc(m.nome.charAt(0))}${m.foto ? `<img src="${esc(m.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div><div><div class="n">${esc(m.nome)}</div><div class="s">Metas de processo para 2027</div></div></div>
+    ${bloco('Perda depois da proposta', m.perda, true, `${m.perda.perdidos} perdidos e ${m.perda.ganhos} ganhos em 90 dias`, 'Quanto menor, melhor.')}
+    <div class="mt-card"><div class="mt-lbl"><span>Proposta com data de retorno</span><span class="in-pill">Em medição</span></div><p class="mt-nota" style="margin:8px 0 0">Partida em 22%, com marcos de 60% em junho e 90% em dezembro. O número entra aqui quando for medido pela conversa com o cliente, e não pela atividade do Pipedrive.</p></div>
+  </div>`;
+}
+/* ---------- Fotos → catálogo que o agente envia (Luis, 02/12/2026: "eu consigo ver as fotos que estão no agente?") ---------- */
+let FOTOS = null, FT_EST = {}, FT_PODE = false, FT_EXTRAS = [], FT_JPEG = '', FT_EDIT = '';
+/** Qualquer imagem (JPG, PNG, WebP) vira JPEG de até 1600 px, que é o que o WhatsApp aceita. */
+async function fotoParaJpeg(arq) {
+  const bmp = await createImageBitmap(arq), esc_ = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * esc_); c.height = Math.round(bmp.height * esc_);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.86);
+}
+async function escolherFoto(arq) {
+  if (!arq || !/^image\//.test(arq.type)) { $('#ftMsg').textContent = 'Escolha um arquivo de imagem.'; return; }
+  try { FT_JPEG = await fotoParaJpeg(arq); $('#ftPrev').src = FT_JPEG; $('#ftPrev').hidden = false; $('#ftDropTxt').hidden = true; $('#ftMsg').textContent = ''; }
+  catch { FT_JPEG = ''; $('#ftMsg').textContent = 'Não consegui abrir essa imagem.'; return; }
+  // a IA lê a foto e preenche os campos; a pessoa só confere antes de salvar
+  const esta = FT_JPEG; $('#ftMsg').textContent = 'Lendo a foto para preencher os campos…';
+  try {
+    const sg = (await fotosApi({ ler: esta })).sugestao; if (esta !== FT_JPEG) return;
+    if (!sg) { $('#ftMsg').textContent = 'Não consegui ler a foto. Preencha os campos.'; return; }
+    if (sg.produto) { const sel = $('#ftfProd'); if (![...sel.options].some(o => o.value === sg.produto)) sel.add(new Option(sg.produto, sg.produto)); sel.value = sg.produto; }
+    $('#ftfSeg').value = sg.segmento || ''; $('#ftfMed').value = sg.medida || ''; $('#ftfObs').value = sg.obs || ''; $('#ftfLuz').checked = !!sg.luz;
+    $('#ftMsg').textContent = 'Campos preenchidos pela leitura da foto. Confira e salve.';
+  } catch { $('#ftMsg').textContent = 'Não consegui ler a foto. Preencha os campos.'; }
+}
+function prepararFormFotos() {
+  $('#ftNovaBt').hidden = !FT_PODE;
+  $('#ftNovaBt').onclick = () => { $('#ftForm').hidden = !$('#ftForm').hidden; };
+  $('#ftCancelar').onclick = () => { $('#ftForm').hidden = true; };
+  const d = $('#ftDrop'); d.onclick = () => $('#ftArq').click(); $('#ftArq').onchange = (e) => escolherFoto(e.target.files[0]);
+  d.ondragover = (e) => { e.preventDefault(); d.classList.add('sobre'); }; d.ondragleave = () => d.classList.remove('sobre');
+  d.ondrop = (e) => { e.preventDefault(); d.classList.remove('sobre'); escolherFoto(e.dataTransfer.files[0]); };
+  $('#ftForm').onsubmit = async (e) => { e.preventDefault();
+    if (!FT_JPEG) { $('#ftMsg').textContent = 'Falta escolher a foto.'; return; }
+    $('#ftSalvar').disabled = true; $('#ftMsg').textContent = 'Enviando…';
+    try {
+      await fotosApi({ nova: { jpeg: FT_JPEG, produto: $('#ftfProd').value, segmento: $('#ftfSeg').value, medida: $('#ftfMed').value, obs: $('#ftfObs').value, luz: $('#ftfLuz').checked } });
+      FT_JPEG = ''; $('#ftPrev').hidden = true; $('#ftDropTxt').hidden = false; $('#ftArq').value = ''; $('#ftfSeg').value = ''; $('#ftfMed').value = ''; $('#ftfObs').value = ''; $('#ftfLuz').checked = false;
+      $('#ftMsg').textContent = 'Foto salva. O agente já pode enviar.'; juntarFotos(); desenharFotos();
+    } catch (er) { $('#ftMsg').textContent = 'Não salvou: ' + (er.message || er); }
+    $('#ftSalvar').disabled = false; };
+}
+async function fotosApi(corpo) {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(METAS_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ fotos: corpo }) });
+  const j = await r.json(); if (!j.ok) throw new Error(j.erro || 'erro'); FT_EST = j.estado || {}; FT_PODE = !!j.pode; if (j.extras) FT_EXTRAS = j.extras; if (j.demanda) FT_DEMANDA = j.demanda; return j;
+}
+function desenharFotos() {
+  const prod = $('#ftProd').value, est = $('#ftEst').value, q = $('#ftBusca').value.trim().toLowerCase();
+  const lista = FOTOS.filter(f => { const e = FT_EST[f.id] || {}; return (!prod || f.grupo === prod) && (!est || (est === 'off' ? e.off : est === 'luz' ? e.luz : est === 'nova' ? f.nova : est === 'semmed' ? (!e.off && !(e.medida || f.medida)) : !e.off)) && (!q || (f.id + ' ' + f.produto + ' ' + f.segmento + ' ' + f.descricao + ' ' + f.legenda).toLowerCase().includes(q)); });
+  const fora = FOTOS.filter(f => FT_EST[f.id]?.off).length;
+  $('#ftConta').textContent = `${lista.length} de ${FOTOS.length} fotos${fora ? ' · ' + fora + ' fora do agente' : ''}`;
+  desenharFaltas();
+  $('#ftGrid').innerHTML = lista.length ? lista.map(f => { const e = FT_EST[f.id] || {}, prod = e.produto || f.produto, seg = e.segmento || f.segmento, med = e.medida || f.medida || '';
+    const corpo = FT_EDIT === f.id ? `<div class="ft-ed"><label>Medida<input data-k="medida" value="${esc(med)}" placeholder="Ex.: 5x5 m ou 3 m"></label><label>Produto<input data-k="produto" value="${esc(prod || '')}"></label><label>Cliente ou segmento<input data-k="segmento" value="${esc(seg || '')}"></label><label>Observação para o agente<input data-k="obs" value="${esc(e.obs || '')}" placeholder="Opcional"></label>
+      <div class="ft-acoes"><button class="btn primary" data-a="salvar">Salvar</button><button class="btn" data-a="cancelar">Cancelar</button></div></div>`
+      : `<b>${esc(prod || 'Sem produto')}</b>${esc(seg)}<div class="d">${esc(f.legenda || f.descricao)}</div>${e.obs ? `<div class="d">Obs.: ${esc(e.obs)}</div>` : ''}<div class="m"><span>${med ? '<b style="display:inline;color:var(--navy)">' + esc(med) + '</b>' : (FT_PODE ? '<span class="ft-tag off">Sem medida</span>' : '')}</span><span>${e.off ? '<span class="ft-tag off">Fora do agente</span>' : ''} ${e.luz ? '<span class="ft-tag">Luz acesa</span>' : ''}</span></div>
+    ${FT_PODE ? `<div class="ft-acoes"><button class="btn" data-a="editar">Editar</button><button class="btn" data-a="off">${e.off ? 'Voltar ao agente' : 'Tirar do agente'}</button><button class="btn" data-a="luz">${e.luz ? 'Desmarcar luz acesa' : 'Luz acesa'}</button></div>` : ''}`;
+    return `<div class="ft-card ${e.off ? 'off' : e.luz ? 'luz' : ''}" data-id="${esc(f.id)}"><a href="${esc(f.url)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(f.url)}" alt=""></a><div class="t">${corpo}</div></div>`; }).join('') : '<p class="muted">Nenhuma foto com esse filtro.</p>';
+}
+let FT_BASE = [], juntarFotos = () => {}, FT_DEMANDA = [];
+/* "O que falta": procura dos últimos 90 dias (formulário do site) contra as fotos ligadas no agente, por categoria e por medida */
+const FT_CATS = [
+  ['GoBanners (backdrop retrátil, wind banner, biruta, bandeira)', /gobanners|backdrop(?! ?infl)|wind ?banner|biruta|bandeira/i, [], 'uma ou duas fotos de cada produto, para o agente mostrar antes de indicar a GoBanners'],
+  ['Chute a gol', /chute/i, ['2x2', '3x2'], 'em evento, com gente jogando, com a marca do patrocinador'],
+  ['Mascote', /mascote|noel|boneco/i, [], 'mascote de marca fora de Natal, de 2 a 3 m, de bloco, time ou escola'],
+  ['Tenda', /tenda/i, ['2,5x2,5', '3x3', '4x4', '5x5', '6x6'], 'na fachada e em evento, com a medida no card'],
+  ['Portal', /portal/i, ['3x3', '4x3', '4x4', '6x4'], 'largada de corrida, entrada de loja e de feira, com a medida no card'],
+  ['Logomarca, painel e backdrop inflável', /logomarca|painel|backdrop ?infl/i, [], 'logo em formato próprio, com e sem base, e backdrop inflável montado em evento'],
+  ['Réplica (garrafa, lata, pote, frasco, saco)', /r[ée]plica|garrafa|lata|pote|frasco|saco/i, ['2 m', '3 m'], 'réplica do produto do cliente, com pessoa ao lado para dar a escala'],
+  ['Balão rooftop', /rooftop/i, ['3 m', '4 m'], 'no telhado ou na fachada, de dia'],
+  ['Balão', /bal[ãa]o/i, ['2 m', '2,5 m', '3 m', '4 m', '5 m'], 'de uma cor só e listrado, na frente da loja'],
+  ['Totem', /totem/i, ['2 m', '3 m'], 'na calçada e dentro da loja, com a medida no card'],
+  ['Túnel', /t[úu]nel/i, [], 'entrada de time ou de evento'],
+  ['Top ball', /top ?ball/i, [], 'no alto, em evento ou fachada'],
+];
+const ftCat = (txt) => (FT_CATS.find(([, re]) => re.test(txt)) || [])[0] || null;
+const ftMed = (txt) => { const nm = (x) => String(parseFloat(String(x).replace(',', '.'))).replace('.', ','); const t = String(txt || '').toLowerCase().replace(/\s/g, '').replace(/metros?/g, 'm'); const a = t.match(/(\d(?:[,.]\d+)?)x(\d(?:[,.]\d+)?)/); if (a) return nm(a[1]) + 'x' + nm(a[2]); const b = t.match(/(\d(?:[,.]\d+)?)m/); return b ? nm(b[1]) + ' m' : ''; };
+function desenharFaltas() {
+  const el = $('#ftFalta'); if (!FOTOS || !FT_DEMANDA.length) { el.hidden = true; return; }
+  const ativas = FOTOS.filter(f => !FT_EST[f.id]?.off);
+  const linhas = FT_CATS.map(([nome, , meds, dica]) => {
+    const fs = ativas.filter(f => ftCat(f.produto) === nome), ped = FT_DEMANDA.filter(d => ftCat(d.p) === nome).reduce((a, d) => a + d.n, 0);
+    const alvo = Math.min(12, Math.max(4, Math.ceil(ped / 4))), falta = Math.max(0, alvo - fs.length);
+    const temMed = new Set(fs.map(f => ftMed(f.medida)).filter(Boolean)), semMed = meds.filter(m => !temMed.has(m));
+    return { nome, ped, fotos: fs.length, falta, semMed, dica };
+  }).filter(l => l.falta || l.semMed.length).sort((a, b) => (b.falta * 3 + b.ped) - (a.falta * 3 + a.ped));
+  const luz = ativas.filter(f => FT_EST[f.id]?.luz).length;
+  if (luz < 5) linhas.push({ nome: 'Luz acesa (foto noturna)', ped: null, fotos: luz, falta: 5 - luz, semMed: [], dica: 'balão, tenda e totem iluminados por dentro, à noite' });
+  el.hidden = false; $('#ftFaltaRes').textContent = linhas.length ? `· ${linhas.reduce((a, l) => a + l.falta, 0)} fotos em ${linhas.length} categorias` : '· catálogo em dia';
+  $('#ftFaltaCorpo').innerHTML = linhas.length ? `<table><tr><th>Categoria</th><th style="text-align:right">Pedidos em 90 dias</th><th style="text-align:right">Fotos no agente</th><th style="text-align:right">Trazer</th><th>O que trazer</th></tr>${linhas.map(l => `<tr><td><b>${esc(l.nome)}</b></td><td class="n">${l.ped == null ? '' : l.ped}</td><td class="n">${l.fotos}</td><td class="n"><b>${l.falta ? '+' + l.falta : ''}</b></td><td class="oq">${l.semMed.length ? `<b style="color:var(--navy)">Sem foto com a medida: ${esc(l.semMed.join(', '))}.</b> ` : ''}${esc(l.dica.charAt(0).toUpperCase() + l.dica.slice(1))}.</td></tr>`).join('')}</table>
+    <p class="mt-nota">Conta refeita toda vez que a aba abre: pedidos do formulário do site nos últimos 90 dias contra as fotos ligadas no agente. Foto tirada do agente volta a contar como falta.</p>` : '<p class="muted">Nenhuma categoria com falta de foto.</p>';
+}
+async function carregarFotos() {
+  if (FOTOS) return;
+  try {
+    const j = await fetch('/fotos-agente/catalogo.json?' + Date.now()).then(r => r.json());
+    await fotosApi({}).catch(() => {});
+    const base = j.base || '/fotos-agente/';
+    const grupoDe = (p) => { p = String(p || '').toLowerCase(); return /gobanners|backdrop(?! ?infl)|wind ?banner|biruta|bandeira/.test(p) ? 'GoBanners' : /tenda/.test(p) ? 'Tenda' : /portal/.test(p) ? 'Portal' : /rooftop/.test(p) ? 'Balão rooftop' : /bal[ãa]o/.test(p) ? 'Balão' : /r[ée]plica/.test(p) ? 'Réplica' : /totem/.test(p) ? 'Totem' : /mascote|noel/.test(p) ? 'Mascote' : /case/.test(p) ? 'Case por segmento' : 'Outros'; };
+    FT_BASE = (j.fotos || []).filter(f => f.id && f.arquivo).map(f => ({ id: f.id, url: base + f.arquivo, produto: f.produto || '', segmento: f.segmento || '', descricao: f.descricao || '', legenda: f.legenda || '', medida: f.medida || '', grupo: grupoDe(f.produto) }));
+    juntarFotos = () => { FOTOS = [...FT_EXTRAS.map(f => ({ id: f.id, url: f.url, produto: f.produto || '', segmento: f.segmento || '', descricao: f.descricao || '', legenda: f.legenda || '', medida: f.medida || '', grupo: grupoDe(f.produto), nova: true })), ...FT_BASE]; };
+    juntarFotos(); prepararFormFotos();
+    const grupos = [...new Set(FOTOS.map(f => f.grupo))].sort();
+    $('#ftProd').innerHTML = '<option value="">Todos os produtos</option>' + grupos.map(g => `<option>${esc(g)} (${FOTOS.filter(f => f.grupo === g).length})</option>`).join('');
+    [...$('#ftProd').options].forEach((o, i) => { if (i) o.value = grupos[i - 1]; });
+    $('#ftProd').onchange = desenharFotos; $('#ftEst').onchange = desenharFotos; $('#ftBusca').oninput = desenharFotos;
+    $('#ftGrid').onclick = async (e) => { const bt = e.target.closest('button[data-a]'); if (!bt) return; const card = bt.closest('.ft-card'), id = card.dataset.id, at = FT_EST[id] || {}, a = bt.dataset.a;
+      if (a === 'editar') { FT_EDIT = id; desenharFotos(); return; }
+      if (a === 'cancelar') { FT_EDIT = ''; desenharFotos(); return; }
+      const corpo = a === 'salvar' ? { id, editar: Object.fromEntries([...card.querySelectorAll('.ft-ed input')].map(i => [i.dataset.k, i.value.trim()])) } : a === 'off' ? { id, off: !at.off } : { id, luz: !at.luz };
+      bt.disabled = true; try { await fotosApi(corpo); } catch (er) { bt.disabled = false; bt.textContent = 'Não gravou, tente de novo'; return; } if (a === 'salvar') FT_EDIT = ''; desenharFotos(); };
+    desenharFotos();
+  } catch (e) { FOTOS = null; $('#ftGrid').innerHTML = `<p class="muted">Não consegui abrir o catálogo de fotos (${esc(String(e.message || e))}).</p>`; }
+}
+let IND_OK = 0;
+async function carregarInd() {
+  if (Date.now() - IND_OK < 10 * 60 * 1000) return;
+  try {
+    const { data: { session } } = await sb.auth.getSession(); if (!session) return;
+    const r = await fetch(METAS_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: '{"indicadores":true}' });
+    const j = await r.json(); if (!j.ok) throw new Error(j.erro || 'erro');
+    const quando = new Date(j.calculado).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    $('#ind27').innerHTML = j.itens.length ? `<div class="in-tit"><h2>Os números de 2027</h2><span class="muted small">Calculado em ${quando}, pelo Pipedrive. Refaz a cada 3 horas.</span></div>
+      <p class="in-sub">Metas de processo: perder menos depois da proposta e nunca deixar proposta sem data de retorno. Marcos em junho e em dezembro de 2027. A perda é medida nos negócios fechados nos últimos 90 dias.</p>
+      <div class="in-grid">${j.itens.map(cartaoInd).join('')}</div>` : '<p class="muted">Ainda não há indicadores para você.</p>';
+    IND_OK = Date.now();
+  } catch (e) { $('#ind27').innerHTML = `<p class="muted">Não consegui carregar os indicadores agora (${esc(String(e.message || e))}). Tente de novo em instantes.</p>`; }
+}
+function cartaoEmpresa(e, nomeMes) {
+  const K = (v) => v >= 1e6 ? 'R$ ' + (v / 1e6).toFixed(2).replace('.', ',') + ' mi' : 'R$ ' + Math.round(v / 1000) + ' mil';
+  const escala = Math.max(e.desafio, e.vendido) * 1.04, pos = (v) => (v / escala * 100).toFixed(2);
+  const marcas = [['piso', 'Piso', e.piso], ['meta', 'Meta', e.meta], ['desafio', 'Desafio', e.desafio]];
+  // gráfico: acumulado real por dia útil contra a linha do ritmo necessário
+  const W = 640, H = 190, L = 46, R = 12, T = 12, B = 24, n = e.serie.length, reais = e.serie.filter(p => p.real != null);
+  const topo = Math.max(e.alvo, e.vendido, 1) * 1.08, X = (i) => L + (n > 1 ? i / (n - 1) : 0) * (W - L - R), Y = (v) => T + (1 - v / topo) * (H - T - B);
+  const linha = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
+  const ritmo = linha(e.serie.map((p, i) => [i, p.ritmo]));
+  const real = reais.length ? linha(e.serie.map((p, i) => [i, p.real]).filter(p => p[1] != null)) : '';
+  const ult = reais.length - 1, eixoY = [0, 0.5, 1].map(f => `<line x1="${L}" x2="${W - R}" y1="${Y(e.alvo * f)}" y2="${Y(e.alvo * f)}" stroke="#E9EEF5"/><text x="${L - 6}" y="${Y(e.alvo * f) + 4}" text-anchor="end">${f ? K(e.alvo * f).replace('R$ ', '') : '0'}</text>`).join('');
+  const passo = Math.max(1, Math.ceil(n / 8)), eixoX = e.serie.map((p, i) => (i % passo === 0 || i === n - 1) ? `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${fmtD(p.d)}</text>` : '').join('');
+  const graf = `<svg class="mt-graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vendido acumulado por dia útil contra o ritmo necessário">${eixoY}${eixoX}
+    <path d="${ritmo}" fill="none" stroke="#9AA7B8" stroke-width="2" stroke-dasharray="6 5"/>
+    ${real ? `<path d="${real}" fill="none" stroke="#1F5FD0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(ult)}" cy="${Y(reais[ult].real)}" r="4.5" fill="#1F5FD0"/>` : ''}</svg>`;
+  const dif = e.vendido - e.ritmo_hoje;
+  const frase = e.encerrado ? `Mês encerrado em <b>${String(e.pct).replace('.', ',')}%</b> ${e.mira === 'piso' ? 'do piso' : 'da meta'}.`
+    : e.vendido >= e.alvo ? `<b>${e.mira === 'piso' ? 'Piso' : 'Meta'} do mês batido.</b> ${e.vendido < e.desafio ? 'Faltam ' + R2(e.desafio - e.vendido) + ' para o desafio.' : 'Desafio batido também.'}`
+    : `Pelo ritmo, hoje deveria estar em <b>${R2(e.ritmo_hoje)}</b>: está <b>${R2(Math.abs(dif))} ${dif >= 0 ? 'à frente' : 'atrás'}</b>. No ritmo atual fecha o mês em <b>${R2(e.projecao)}</b> (${e.projecao_pct}% ${e.mira === 'piso' ? 'do piso' : 'da meta'}).${e.restantes > 0 ? ' Precisa de ' + R2(e.falta / e.restantes) + ' por dia útil nos ' + e.restantes + ' que faltam.' : ''}`;
+  return `<div class="mt-card mt-emp">
+    <div class="mt-lbl"><span>Empresa em ${nomeMes(e.mes).toLowerCase()} · ${e.dias_uteis} dias úteis${e.recesso ? ' · mês com recesso, a mira é o piso' : ''}</span><span>${e.negocios} negócios ganhos</span></div>
+    <div class="mt-big"><div class="v">${R2(e.vendido)} <small>de ${R2(e.alvo)}</small></div><div class="p" style="color:${e.vendido >= e.alvo ? 'var(--green)' : 'var(--navy)'}">${String(e.pct).replace('.', ',')}%</div></div>
+    <div class="mt-bar"><i style="width:${Math.min(100, e.vendido / escala * 100).toFixed(1)}%"></i>${marcas.map(m => `<b class="${m[0] === e.mira ? 'mira' : ''}" style="left:calc(${pos(m[2])}% - 2px)"><span>${m[1]} ${K(m[2]).replace('R$ ', '')}</span></b>`).join('')}</div>
+    <p class="mt-nota" style="margin-top:0">${frase}</p>
+    ${graf}
+    <div class="mt-leg"><span><i style="background:#1F5FD0"></i>Vendido acumulado</span><span><i style="background:#9AA7B8"></i>Ritmo para ${e.mira === 'piso' ? 'o piso' : 'a meta'}</span></div>
+    <div class="mt-pes">${e.pessoas.map(p => `<div><span>${esc(p.nome)} · ${p.negocios}</span><b>${R2(p.valor)}</b></div>`).join('') || '<div><span>Nenhum negócio ganho ainda</span></div>'}</div>
+  </div>`;
+}
+async function carregarMetas() {
+  clearTimeout(METAS_T);
+  try {
+    const { data: { session } } = await sb.auth.getSession(); if (!session) return;
+    const r = await fetch(METAS_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(METAS_MES ? { mes: METAS_MES } : {}) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.erro || 'erro');
+    const hora = new Date(j.atualizado).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const nomeMes = (x) => { const t = new Date(x + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1); };
+    const fechado = j.mes < j.hoje.slice(0, 7);
+    const sel = `<div class="mt-topo"><span>Mês</span><select id="metasMes">${(j.meses || [j.mes]).map(x => `<option value="${x}" ${x === j.mes ? 'selected' : ''}>${nomeMes(x)}</option>`).join('')}</select><span>Atualizado às ${hora}, pelos negócios ganhos no Pipedrive.${fechado ? '' : ' Atualiza sozinho a cada 5 minutos.'}</span></div>`;
+    let topo = '';
+    if (j.admin && j.itens.length > 1) { const v = j.itens.reduce((a, m) => a + m.vendido_mes, 0), mt = j.itens.reduce((a, m) => a + m.meta_mes, 0), com = j.itens.reduce((a, m) => a + m.comissao, 0);
+      topo = `<div class="mt-card" style="margin-bottom:16px"><div class="mt-lbl"><span>Equipe em ${nomeMes(j.mes).toLowerCase()} · ${Math.round(mt ? v / mt * 100 : 0)}% da meta</span><span>Comissões: ${R2(com)}</span></div><div class="mt-big"><div class="v" style="font-size:24px">${R2(v)} <small>de ${R2(mt)}</small></div></div><div class="mt-bar mes"><i style="width:${Math.min(100, mt ? v / mt * 100 : 0).toFixed(1)}%"></i></div></div>`; }
+    if (j.empresa) topo = cartaoEmpresa(j.empresa, nomeMes) + topo;
+    $('#metasBox').innerHTML = sel + (j.itens.length ? topo + `<div class="mt-wrap">${j.itens.map(cartaoMetas).join('')}</div>`
+      : topo + '<p class="muted">Ainda não há meta cadastrada para você neste mês.</p>');
+    const ms = $('#metasMes'); if (ms) ms.onchange = () => { METAS_MES = ms.value; $('#metasBox').insertAdjacentHTML('afterbegin', '<p class="muted">Carregando…</p>'); carregarMetas(); };
+  } catch (e) { $('#metasBox').innerHTML = `<p class="muted">Não consegui carregar as metas agora (${esc(String(e.message || e))}). Tente de novo em instantes.</p>`; }
+  METAS_T = setTimeout(() => { if ($('#p-metas').classList.contains('on')) carregarMetas(); }, 5 * 60 * 1000);
+}
 
 /* ---------- dados ---------- */
 async function carregarTudo() {
@@ -1159,6 +1569,201 @@ function renderDeps() {
     if (error) alert('Não salvou: ' + error.message); else Object.assign(DEPS.find(d => d.id === b.dataset.salvar), up);
   }));
 }
+
+/* ---------- Inteligência (Luis, 08/12/2026): quatro abas dentro do painel, só para a diretoria.
+   Quem decide o acesso é a função ic-painel (confere o login e a lista da diretoria a cada chamada); aqui a aba só aparece depois do "sim" dela.
+   Esta área lê indicadores e pacotes mascarados e registra a conferência. Não envia nada para fora, não liga o analista e não mexe no atendimento. ---------- */
+const IC_FN = SUPABASE_URL + '/functions/v1/ic-painel';
+let INTEL_OK = false, IC_ABA = 'visao', IC_RES = null, IC_CASOS = [], IC_FILTRO = 'usabilidade', IC_PAC = null, IC_ORIG = null, IC_MODO = 'retrospectivo', IC_MSG = null;
+const IC_EST = { concluido: ['Concluído', 'ok'], em_andamento: ['Em andamento', ''], aguardando: ['Aguardando', 'parcial'], pendente: ['Pendente', 'cont'], bloqueado: ['Depende de autorização', 'resg'], conferido: ['Conferido', 'ok'], rejeitado: ['Rejeitado', 'resg'] };
+const icTag = (e) => { const x = IC_EST[e] || [e || '', 'cont']; return x[0] ? `<span class="tag ${x[1]}">${esc(x[0])}</span>` : ''; };
+const icCor = (t) => esc(t).replace(/\[[A-ZÇÃÕÉ_]+_\d+\]/g, (m) => `<span class="ic-cod${m.startsWith('[ENTIDADE_') ? ' s' : ''}">${m}</span>`);
+const icData = (d) => d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) : '';
+async function icApi(body) {
+  const { data: { session } } = await sb.auth.getSession(); if (!session) throw new Error('sem login');
+  const r = await fetch(IC_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ ok: false, erro: 'resposta inválida do servidor' }));
+  if (!j.ok) { const e = new Error(j.erro || 'erro'); e.mudou = !!j.mudou; e.status = r.status; throw e; }
+  return j.dados;
+}
+async function icChecar() {
+  const tab = document.querySelector('.tab[data-p="intel"]'), naIntel = location.hash.replace(/^#/, '').split('/')[0] === 'intel';
+  if (INTEL_OK) { tab.hidden = false; if (naIntel) mostrar('intel'); return; }   // renovação da sessão: não refaz a tela nem perde a conferência aberta
+  try { IC_RES = await icApi({ acao: 'resumo' }); INTEL_OK = true; tab.hidden = false; } catch { return; }   // 403 para quem não é da diretoria: a aba nem aparece
+  const h = location.hash.replace(/^#/, '').split('/');
+  if (h[0] === 'intel') { IC_ABA = ['visao', 'conferencia', 'analises', 'projeto'].includes(h[1]) ? h[1] : 'visao'; mostrar('intel'); icAbrir(true); }
+}
+function icAbrir(jaTemResumo) {
+  document.querySelectorAll('#icSub button').forEach(b => b.classList.toggle('on', b.dataset.icAba === IC_ABA));
+  lembrarHash('#intel/' + IC_ABA); IC_MSG = null;
+  if (IC_ABA === 'visao') return icVisao(jaTemResumo);
+  if (IC_ABA === 'conferencia') return icConferencia();
+  if (IC_ABA === 'analises') return icAnalises();
+  return icProjeto();
+}
+const icErro = (e) => { $('#icCorpo').innerHTML = `<div class="ic-aviso erro">Não foi possível carregar: ${esc(e.message)}</div>`; };
+const icN = (modo, estado) => ((IC_RES.pacotes || []).filter(p => (!modo || p.modo === modo) && (!estado || p.estado === estado)).reduce((a, p) => a + p.n, 0));
+
+async function icVisao(jaTem) {
+  try { if (!jaTem || !IC_RES) IC_RES = await icApi({ acao: 'resumo' }); } catch (e) { return icErro(e); }
+  const r = IC_RES, t = r.travas || {}, tot = icN(), conf = icN(null, 'conferido'), rej = icN(null, 'rejeitado'), pend = icN(null, 'pendente');
+  const minha = (r.pendencias || []).find(p => p.responsavel === 'Luis' && p.estado === 'pendente');
+  const feitas = (r.etapas || []).filter(e => e.estado === 'concluido').length, nEt = (r.etapas || []).length || 1;
+  $('#icAtual').textContent = 'Atualizado às ' + new Date(r.atualizado).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const seguro = String(t.analista_ligado) === 'false' && String(t.envio_real_autorizado) === 'false' && !(r.amostra || {}).liberados && !r.envios;
+  $('#icCorpo').innerHTML = `
+    ${minha ? `<div class="ic-acao"><div><div class="l">Próxima ação que depende de você</div><div class="t">${esc(minha.titulo)}</div><div class="d">${esc(minha.detalhe || '')}</div></div>${/conferir/i.test(minha.titulo) ? '<button class="btn" data-ic-ir="conferencia">Abrir a conferência</button>' : ''}</div>` : `<div class="ic-aviso bom" style="margin-bottom:14px">Nada depende de você neste momento.</div>`}
+    <div class="cards">
+      <div class="card kpi"><div class="n">${tot}</div><div class="l">pacotes preparados (${icN('retrospectivo')} retrospectivos, ${icN('operacional')} operacionais)</div></div>
+      <div class="card kpi"><div class="n">${conf}<small class="muted" style="font-size:16px"> de ${tot}</small></div><div class="l">conferidos${rej ? ` · ${rej} rejeitados` : ''}</div></div>
+      <div class="card kpi"><div class="n">${pend}</div><div class="l">aguardando conferência</div></div>
+      <div class="card kpi"><div class="n">${(r.suspeitas || {}).pacotes || 0}</div><div class="l">pacotes com suspeitas (${(r.suspeitas || {}).codigos || 0} termos a olhar)</div></div>
+      <div class="card kpi"><div class="n">${r.analises || 0}</div><div class="l">análises produzidas</div></div>
+      <div class="card kpi"><div class="n">${r.envios || 0}</div><div class="l">envios para fora da RVB</div></div>
+    </div>
+    <div class="ic-grid">
+      <div class="ic-col">
+        <div class="card"><h3 class="ic-h">Andamento · ${feitas} de ${nEt} etapas concluídas</h3><div class="ic-prog"><i style="width:${(feitas / nEt * 100).toFixed(0)}%"></i></div>
+          ${(r.etapas || []).map(e => `<div class="ic-etapa ${esc(e.estado || '')}"><i></i><b>${esc(e.titulo)}</b>${icTag(e.estado)}<small>${esc(e.detalhe || '')}${e.responsavel ? ' · ' + esc(e.responsavel) : ''}</small></div>`).join('')}</div>
+      </div>
+      <div class="ic-col">
+        <div class="card"><h3 class="ic-h">Travas de segurança</h3>
+          <div class="ic-aviso ${seguro ? 'bom' : 'erro'}" style="margin-bottom:10px">${seguro ? 'Nenhuma conversa saiu da RVB. O analista está desligado.' : 'Atenção: alguma trava mudou. Veja abaixo.'}</div>
+          <div class="ic-trava">
+            <span>Analista</span><span class="tag ${String(t.analista_ligado) === 'false' ? 'ok' : 'resg'}">${String(t.analista_ligado) === 'false' ? 'Desligado' : 'Ligado'}</span>
+            <span>Envio de conversa real</span><span class="tag ${String(t.envio_real_autorizado) === 'false' ? 'ok' : 'resg'}">${String(t.envio_real_autorizado) === 'false' ? 'Não autorizado' : 'Autorizado'}</span>
+            <span>Casos liberados para envio</span><span class="tag ${(r.amostra || {}).liberados ? 'resg' : 'ok'}">${(r.amostra || {}).liberados || 0} de ${(r.amostra || {}).total || 0}</span>
+            <span>Limite de casos por autorização</span><span class="tag">${esc(t.envio_real_limite_casos ?? '0')}</span>
+            <span>Teto de gasto</span><span class="tag">US$ ${esc(t.teto_usd_dia ?? '')} por dia · US$ ${esc(t.teto_usd_mes ?? '')} por mês</span>
+            <span>Reserva de validação</span><span class="tag ok">${(r.amostra || {}).validacao || 0} casos preservados</span>
+          </div></div>
+        <div class="card"><h3 class="ic-h">Prioridades</h3>${(r.pendencias || []).map(p => `<div class="ic-item"><b>${esc(p.titulo)}</b><span>${icTag(p.estado)} <span class="tag cont">${esc(p.responsavel || '')}</span></span><small>${esc(p.detalhe || '')}</small></div>`).join('') || '<span class="muted">Sem pendências abertas.</span>'}</div>
+        <div class="card"><h3 class="ic-h">Fila de usabilidade da conferência</h3><div class="ic-chips">${(r.usabilidade || []).map(u => `<button data-ic-caso="${u.id}" data-ic-modo="${esc(u.modo)}">Caso ${u.id} · ${u.modo === 'operacional' ? 'operacional' : 'retrospectivo'} ${icTag(u.estado)}</button>`).join('')}</div></div>
+        <div class="card"><h3 class="ic-h">Últimas conferências</h3>${(r.conferencias || []).map(c => `<div class="ic-item"><b>Caso ${c.caso} · ${esc(c.modo)}</b>${icTag(c.decisao)}<small>${esc(c.revisor)} · ${dt(c.quando)}</small></div>`).join('') || '<span class="muted">Nenhuma conferência registrada ainda.</span>'}
+          <p class="muted small" style="margin:10px 0 0">Máscara ${esc(r.mascara || '')} · última preparação em ${dt(r.ultima_preparacao)}</p></div>
+      </div>
+    </div>`;
+}
+
+const icPac = (c, m) => (c.pacotes || []).find(p => p.modo === m);
+function icVisiveis() {
+  return IC_CASOS.filter(c => IC_FILTRO === 'todos' ? true : IC_FILTRO === 'usabilidade' ? c.usabilidade : IC_FILTRO === 'pendentes' ? (c.pacotes || []).some(p => p.estado === 'pendente') : (c.pacotes || []).some(p => p.suspeitas > 0))
+    .sort((a, b) => (a.conjunto === 'validacao') - (b.conjunto === 'validacao') || a.id - b.id);
+}
+function icListaHtml() {
+  const v = icVisiveis(), at = IC_PAC && IC_PAC.amostra_id;
+  return `<div class="ic-filtros">${[['usabilidade', 'Usabilidade'], ['pendentes', 'Pendentes'], ['suspeitas', 'Com suspeitas'], ['todos', 'Todos']].map(([k, n]) => `<button data-ic-filtro="${k}" class="${IC_FILTRO === k ? 'on' : ''}">${n}</button>`).join('')}</div>` +
+    (v.map(c => { const r = icPac(c, 'retrospectivo'), o = icPac(c, 'operacional');
+      return `<button class="ic-caso ${at === c.id ? 'on' : ''}" data-ic-caso="${c.id}" data-ic-modo="${IC_MODO === 'operacional' && o ? 'operacional' : 'retrospectivo'}"><b>Caso ${c.id}${r && r.suspeitas ? ` <span class="tag parcial">${r.suspeitas} suspeita${r.suspeitas > 1 ? 's' : ''}</span>` : ''}</b>${icTag(r ? r.estado : 'pendente')}<small>${esc([String(c.grupo || '').replace(/_/g, ' '), c.conjunto === 'validacao' ? 'reserva de validação' : 'ajuste', r ? r.mensagens + ' mensagens' : '', o ? 'operacional: ' + o.estado : ''].filter(Boolean).join(' · '))}</small></button>`; }).join('') || '<p class="muted" style="padding:12px">Nenhum caso neste filtro.</p>');
+}
+async function icConferencia(caso, modo) {
+  $('#icAtual').textContent = 'A conferência registra a revisão. Não autoriza envio.';
+  try { IC_CASOS = await icApi({ acao: 'lista' }) || []; } catch (e) { return icErro(e); }
+  $('#icCorpo').innerHTML = `<div class="ic-conf"><nav class="ic-lista" id="icLista"></nav><div class="ic-det" id="icDet"><div class="card muted">Escolha um caso na lista. Comece pelo filtro Usabilidade.</div></div></div>`;
+  $('#icLista').innerHTML = icListaHtml();
+  if (caso) icCaso(caso, modo || 'retrospectivo');
+}
+async function icCaso(id, modo) {
+  IC_MODO = modo; IC_ORIG = null; $('#icDet').innerHTML = `<div class="card muted">Abrindo o caso ${id}…</div>`;
+  try { IC_PAC = await icApi({ acao: 'pacote', id, modo }); if (!IC_PAC) throw new Error('este caso não tem pacote neste modo'); } catch (e) { IC_PAC = null; $('#icDet').innerHTML = `<div class="ic-aviso erro">Não foi possível abrir o caso: ${esc(e.message)}</div>`; return; }
+  $('#icLista').innerHTML = icListaHtml(); icPacoteHtml();
+  if (matchMedia('(max-width:900px)').matches) $('#icDet').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function icPacoteHtml() {
+  const p = IC_PAC, c = p.conteudo || {}, x = c.contexto || {}, caso = IC_CASOS.find(k => k.id === p.amostra_id) || {};
+  const ents = (c.nomes_codificados || []).filter(n => n.tipo === 'entidade_nao_classificada');
+  const orig = {}; if (IC_ORIG) for (const o of IC_ORIG.mensagens || []) orig[o.id] = o.texto;
+  const linha = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  const outros = (p.problemas || []).filter(q => !/suspeita/.test(q));
+  $('#icDet').innerHTML = `
+    ${IC_MSG ? `<div class="ic-aviso ${IC_MSG[1]}">${esc(IC_MSG[0])}</div>` : ''}
+    <div class="card ic-cab"><span class="t">Caso ${p.amostra_id}</span>
+      ${['retrospectivo', 'operacional'].filter(m => icPac(caso, m)).map(m => `<button class="btn ${m === p.modo ? 'primario' : ''}" data-ic-caso="${p.amostra_id}" data-ic-modo="${m}">${m === 'retrospectivo' ? 'Retrospectivo' : 'Operacional'}</button>`).join('')}
+      ${icTag(p.estado)}<span class="ic-mono muted">máscara ${esc(p.versao)} · assinatura ${esc(String(p.hash).slice(0, 12))}</span><span class="muted small">preparado em ${dt(p.preparado_em)}${p.corte_em ? ' · corte em ' + dt(p.corte_em) : ''}</span></div>
+    <div class="card"><h3 class="ic-h">Suspeitas para conferir (${ents.length})</h3>
+      ${ents.length ? `<div class="ic-chips">${ents.map(n => `<span class="ic-cod s">${esc(n.codigo)}${n.deteccao === 'inicio_de_frase' ? ' · início de frase' : ''}</span>`).join('')}</div><p class="muted small" style="margin:8px 0 0">São palavras que a máscara trocou por precaução. Compare com o original: se for nome de gente ou empresa, está certo; se for palavra comum, é excesso. As mensagens que as contêm têm a faixa amarela.</p>` : 'Nenhum termo ficou sem classificação neste pacote.'}
+      ${outros.map(q => `<div class="ic-aviso erro" style="margin-top:8px">Problema apontado na preparação: ${esc(q)}</div>`).join('')}</div>
+    <div class="card"><h3 class="ic-h">Metadados do pacote (também vão ao analista)</h3><dl class="ic-dl">
+      ${linha('Modo', esc(c.modo) + ' · esquema ' + esc(c.esquema_pacote))}
+      ${linha('Período', x.periodo ? dt(x.periodo.primeira_mensagem) + ' a ' + dt(x.periodo.ultima_mensagem) : '')}
+      ${x.corte ? linha('Corte', dt(x.corte.em) + ' · ' + esc(x.corte.regra)) : ''}
+      ${linha('Passagem', x.passagem ? dt(x.passagem.em) + ' para ' + icCor(x.passagem.para) : 'sem passagem registrada')}
+      ${linha('Canais', (x.canais || []).map(k => icCor(Object.entries(k).map(([a, b]) => a.replace(/_/g, ' ') + ': ' + (/^\d{4}-\d\d-\d\dT/.test(String(b)) ? dt(b) : b)).join(' · '))).join('\n'))}
+      ${linha('Desfecho', c.desfecho ? icCor([c.desfecho.situacao, c.desfecho.quando ? dt(c.desfecho.quando) : '', c.desfecho.motivo_registrado ? 'motivo: ' + c.desfecho.motivo_registrado : ''].filter(Boolean).join(' · ')) : 'não incluído neste modo')}
+      ${linha('Limitações', (x.limitacoes_da_captura || []).map(l => '• ' + icCor(l)).join('\n'))}
+      ${linha('Fuso', esc(x.fuso_horario || ''))}${linha('Fontes fora', esc(x.fontes_complementares || ''))}${linha('Avisos', (c.avisos || []).map(a => '• ' + esc(a)).join('\n'))}</dl>
+      ${(c.eventos || []).length ? `<h3 class="ic-h" style="margin-top:14px">Eventos</h3><div class="ic-rol"><table><tr><th>Quando</th><th>Evento</th><th>De</th><th>Para</th><th>Fonte</th><th>Confiança</th></tr>${c.eventos.map(e => `<tr><td>${dt(e.quando)}</td><td>${esc(String(e.tipo || '').replace(/_/g, ' '))}</td><td>${icCor(e.de || '')}</td><td>${icCor(e.para || '')}</td><td>${esc(e.fonte || '')}</td><td>${esc(e.confianca || '')}</td></tr>`).join('')}</table></div>` : ''}</div>
+    <div class="card"><div class="ic-cab" style="margin-bottom:6px"><h3 class="ic-h" style="margin:0">Mensagens mascaradas (${(c.mensagens || []).length})</h3><button class="btn" data-ic-original ${IC_ORIG ? 'disabled' : ''}>${IC_ORIG ? 'Original aberto' : 'Comparar com o original'}</button><span class="muted small">Abrir o original fica registrado com seu login e horário.</span></div>
+      ${(c.mensagens || []).map(m => `<div class="ic-msg ${/\[ENTIDADE_\d+\]/.test(m.texto || '') ? 's' : ''}"><div class="meta">${dt(m.quando)}<br>${icCor(m.autor || '')}<br>${esc(String(m.canal || '').replace(/_/g, ' '))}</div><div class="tx">${icCor(m.texto || '')}</div>${IC_ORIG ? `<div class="orig">${esc(orig[m.id] ?? '(original não localizado)')}</div>` : ''}</div>`).join('')}</div>
+    ${IC_ORIG ? `<div class="card"><h3 class="ic-h">Códigos deste caso e o que substituem</h3><div class="ic-rol"><table><tr><th>Código</th><th>Tipo</th><th>Valor original</th></tr>${(IC_ORIG.codigos || []).map(k => `<tr><td>${icCor(k.codigo)}</td><td>${esc(k.tipo)}</td><td>${esc(k.valor)}</td></tr>`).join('')}</table></div></div>` : ''}
+    <div class="card ic-dec"><h3 class="ic-h">Registrar a conferência deste pacote</h3>
+      <label class="muted small" for="icObs">Observação (obrigatória para rejeitar)</label>
+      <textarea id="icObs" placeholder="Ex.: [ENTIDADE_3] é palavra comum; o nome do cliente aparece na mensagem das 14h02."></textarea>
+      <div class="acoes"><button class="btn primario" data-ic-decidir="conferido">Registrar como conferido</button><button class="btn nao" data-ic-decidir="rejeitado">Rejeitar e pedir nova preparação</button></div>
+      <p class="muted small" style="margin:8px 0 0">O registro guarda seu login, o horário, a versão da máscara e a assinatura exata. Se o pacote tiver mudado desde que você abriu, o servidor recusa. Conferir não libera envio.</p>
+      ${(p.historico || []).length ? `<h3 class="ic-h" style="margin-top:14px">Histórico deste caso neste modo</h3><div class="ic-rol"><table><tr><th>Quando</th><th>Decisão</th><th>Revisor</th><th>Máscara</th><th>Assinatura</th><th>Observação</th></tr>${p.historico.map(h => `<tr><td>${dt(h.quando)}</td><td>${icTag(h.decisao)}</td><td>${esc(h.revisor)}</td><td>${esc(h.versao)}</td><td class="ic-mono">${esc(h.hash)}</td><td>${esc(h.observacao || '')}</td></tr>`).join('')}</table></div>` : ''}</div>`;
+  IC_MSG = null;
+}
+async function icOriginal() {
+  try { IC_ORIG = await icApi({ acao: 'original', id: IC_PAC.amostra_id, modo: IC_PAC.modo }); } catch (e) { IC_MSG = ['Não foi possível abrir o original: ' + e.message, 'erro']; }
+  const y = scrollY; icPacoteHtml(); scrollTo(0, y);
+}
+async function icDecidir(decisao) {
+  const p = IC_PAC, obs = ($('#icObs').value || '').trim();
+  if (decisao === 'rejeitado' && !obs) { $('#icObs').focus(); $('#icObs').placeholder = 'Para rejeitar, escreva aqui o que está errado. É isso que orienta a nova preparação.'; return; }
+  document.querySelectorAll('[data-ic-decidir]').forEach(b => b.disabled = true);
+  try {
+    await icApi({ acao: 'decidir', id: p.amostra_id, modo: p.modo, hash: p.hash, versao: p.versao, decisao, observacao: obs });
+    IC_CASOS = await icApi({ acao: 'lista' }) || IC_CASOS; IC_RES = null;
+    IC_MSG = [`Caso ${p.amostra_id} (${p.modo}) registrado como ${decisao}. Nenhum envio foi liberado.`, 'bom'];
+  } catch (e) {
+    IC_MSG = [e.mudou ? 'O pacote foi preparado de novo enquanto a tela estava aberta. Carreguei a versão atual; confira de novo antes de decidir. Nada foi registrado.' : 'Decisão não registrada: ' + e.message, 'erro'];
+  }
+  const m = IC_MSG; await icCaso(p.amostra_id, p.modo); if (IC_PAC) { IC_MSG = m; icPacoteHtml(); $('#icDet').scrollIntoView({ block: 'start' }); }
+}
+
+async function icAnalises() {
+  $('#icAtual').textContent = '';
+  try { if (!IC_RES) IC_RES = await icApi({ acao: 'resumo' }); } catch (e) { return icErro(e); }
+  $('#icCorpo').innerHTML = `<div class="card ic-vazio"><b>Ainda não há análises</b>O analista está desligado e nenhuma conversa foi enviada. ${IC_RES.analises || 0} análises registradas.</div>
+    <div class="ic-grid" style="margin-top:14px">
+      <div class="card"><h3 class="ic-h">O que vai aparecer aqui</h3>
+        <div class="ic-item"><b>Resultado do analista OpenAI e do Claude, lado a lado</b><small>O mesmo pacote mascarado, lido pelas duas inteligências, com o que cada uma concluiu.</small></div>
+        <div class="ic-item"><b>Onde concordam e onde divergem</b><small>Comparação por dimensão de avaliação, com destaque para as divergências que pedem decisão humana.</small></div>
+        <div class="ic-item"><b>Evidências</b><small>Cada conclusão apontando as mensagens do pacote que a sustentam.</small></div>
+        <div class="ic-item"><b>Recomendações comerciais</b><small>O que fazer com o negócio, com o grau de confiança e a validação de quem revisou.</small></div></div>
+      <div class="card"><h3 class="ic-h">O que falta para a primeira análise</h3>
+        ${(IC_RES.pendencias || []).map(p => `<div class="ic-item"><b>${esc(p.titulo)}</b><span>${icTag(p.estado)} <span class="tag cont">${esc(p.responsavel || '')}</span></span></div>`).join('')}</div>
+    </div>`;
+}
+async function icProjeto() {
+  $('#icAtual').textContent = '';
+  let it; try { it = await icApi({ acao: 'projeto' }) || []; } catch (e) { return icErro(e); }
+  const de = (t) => it.filter(i => i.tipo === t);
+  const lin = (i) => `<div class="ic-item"><b>${esc(i.titulo)}</b><span>${icTag(i.estado)}${i.responsavel ? ` <span class="tag cont">${esc(i.responsavel)}</span>` : ''}${i.quando ? ` <span class="muted small">${icData(i.quando)}</span>` : ''}</span><small>${esc(i.detalhe || '')}</small></div>`;
+  const et = de('etapa'), fe = et.filter(e => e.estado === 'concluido').length;
+  $('#icCorpo').innerHTML = `<div class="ic-grid">
+    <div class="ic-col">
+      <div class="card"><h3 class="ic-h">Etapas de implantação · ${fe} de ${et.length} concluídas</h3><div class="ic-prog"><i style="width:${(fe / (et.length || 1) * 100).toFixed(0)}%"></i></div>
+        ${et.map(e => `<div class="ic-etapa ${esc(e.estado || '')}"><i></i><b>${esc(e.titulo)}</b>${icTag(e.estado)}<small>${esc(e.detalhe || '')}${e.responsavel ? ' · ' + esc(e.responsavel) : ''}${e.quando ? ' · ' + icData(e.quando) : ''}</small></div>`).join('')}</div>
+      <div class="card"><h3 class="ic-h">Tarefas concluídas (${de('tarefa').filter(i => i.estado === 'concluido').length})</h3>${de('tarefa').map(lin).join('')}</div>
+      <div class="card"><h3 class="ic-h">Detalhes técnicos</h3>${de('tecnico').map(i => `<details class="ic-tec"><summary>${esc(i.titulo)}</summary><p style="margin:6px 0 0">${esc(i.detalhe || '')}</p></details>`).join('')}</div>
+    </div>
+    <div class="ic-col">
+      <div class="card"><h3 class="ic-h">Pendências</h3>${de('pendencia').map(lin).join('')}</div>
+      <div class="card"><h3 class="ic-h">Decisões registradas</h3>${de('decisao').map(i => `<div class="ic-item"><b>${esc(i.titulo)}</b><span class="muted small">${esc(i.responsavel || '')}${i.quando ? ' · ' + icData(i.quando) : ''}</span><small>${esc(i.detalhe || '')}</small></div>`).join('')}</div>
+      <div class="card"><h3 class="ic-h">Versões em uso</h3><div class="ic-trava">${de('versao').map(i => `<span>${esc(i.titulo)}</span><span class="tag">${esc(i.detalhe || '')}</span>`).join('')}</div></div>
+    </div></div>`;
+}
+$('#p-intel').addEventListener('click', (e) => {
+  const q = (s) => e.target.closest(s); let b;
+  if ((b = q('[data-ic-aba]'))) { IC_ABA = b.dataset.icAba; icAbrir(); }
+  else if ((b = q('[data-ic-ir]'))) { IC_ABA = b.dataset.icIr; icAbrir(); }
+  else if ((b = q('[data-ic-filtro]'))) { IC_FILTRO = b.dataset.icFiltro; $('#icLista').innerHTML = icListaHtml(); }
+  else if ((b = q('[data-ic-caso]'))) { const id = Number(b.dataset.icCaso), m = b.dataset.icModo || 'retrospectivo'; if (IC_ABA !== 'conferencia') { IC_ABA = 'conferencia'; document.querySelectorAll('#icSub button').forEach(x => x.classList.toggle('on', x.dataset.icAba === IC_ABA)); lembrarHash('#intel/conferencia'); icConferencia(id, m); } else icCaso(id, m); }
+  else if (q('[data-ic-original]')) icOriginal();
+  else if ((b = q('[data-ic-decidir]'))) icDecidir(b.dataset.icDecidir);
+});
 </script>
 </body>
 </html>
