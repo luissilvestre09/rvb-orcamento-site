@@ -299,6 +299,7 @@ body.so-meu .sc{display:none}
     <button class="tab" data-p="equipe">Consultores</button>
     <button class="tab" data-p="deptos">Departamentos</button>
     <button class="tab" data-p="intel" hidden>Inteligência</button>
+    <button class="tab" data-p="academy" hidden>Academy</button>
   </div>
   <div class="sp"></div>
   <span class="who" id="who"></span>
@@ -441,6 +442,7 @@ body.so-meu .sc{display:none}
     </table></div>
     <p class="muted small">"Registra no Pipedrive" cria uma atividade para a conta do departamento a cada pedido de contato.</p>
   </div>
+  <div class="painel" id="p-academy"><div id="acCorpo"></div></div>
   <div class="painel" id="p-intel">
     <div class="ic-top">
       <div class="ic-sub" id="icSub">
@@ -515,13 +517,13 @@ sb.auth.onAuthStateChange((_e, sess) => {
   SOU_LUIS = ok && /^(luis|silvestre)@rvb\.com\.br$/i.test(sess.user.email || '');
   // consultora: abas Conversas e Leads, só com o que é dela (o banco é quem filtra). Números, rodízio e departamentos ficam com a administração.
   VE_TUDO = ok && /^(luis|silvestre|lais)@rvb\.com\.br$/i.test(sess.user.email || '');
-  document.querySelectorAll('#tabs .tab').forEach(t => { if (t.dataset.p === 'intel') { if (!ok) { INTEL_OK = false; $('#icCorpo').innerHTML = ''; } t.hidden = !INTEL_OK; return; } if (!['conversas', 'leads', 'metas', 'numeros', 'fotos'].includes(t.dataset.p)) t.hidden = !VE_TUDO; });
+  document.querySelectorAll('#tabs .tab').forEach(t => { if (t.dataset.p === 'academy') { if (!ok) AC_OK = false; t.hidden = !AC_OK; return; } if (t.dataset.p === 'intel') { if (!ok) { INTEL_OK = false; $('#icCorpo').innerHTML = ''; } t.hidden = !INTEL_OK; return; } if (!['conversas', 'leads', 'metas', 'numeros', 'fotos'].includes(t.dataset.p)) t.hidden = !VE_TUDO; });
   document.body.classList.toggle('so-meu', ok && !VE_TUDO); $('#fCons').hidden = ok && !VE_TUDO;
   // Conversas é a aba inicial e a última conversa aberta volta sozinha (22/10/2026: "quando saio do painel ele volta para os leads
   // e tenho que entrar de novo na conversa"). O hash guarda a conversa; o app instalado abre sem hash, então também fica no localStorage (12 h).
   if (ok) {
     if (!location.hash) { try { const u = JSON.parse(localStorage.getItem('painel_ultima') || 'null'); if (u && u.h && Date.now() - u.ts < 12 * 3600 * 1000) history.replaceState(null, '', u.h); } catch { /* sem localStorage */ } }
-    { const h = location.hash.replace(/^#/, '').split('/')[0]; mostrar((VE_TUDO ? ['leads', 'metas', 'numeros', 'fotos', 'equipe', 'deptos'] : ['leads', 'metas', 'numeros', 'fotos']).includes(h) ? h : 'conversas'); if (location.hash.replace(/^#/, '').split('/')[0] === 'metas') carregarMetas(); if (location.hash.replace(/^#/, '').split('/')[0] === 'numeros') carregarInd(); if (location.hash.replace(/^#/, '').split('/')[0] === 'fotos') carregarFotos(); } irPeloLink(); carregarTudo(); icChecar(); avisosEstado().catch(e => console.warn('avisos:', e)); } else { document.querySelectorAll('.painel').forEach(p => p.classList.toggle('on', p.id === 'p-login')); }
+    { const h = location.hash.replace(/^#/, '').split('/')[0]; mostrar((VE_TUDO ? ['leads', 'metas', 'numeros', 'fotos', 'equipe', 'deptos'] : ['leads', 'metas', 'numeros', 'fotos']).includes(h) ? h : 'conversas'); if (location.hash.replace(/^#/, '').split('/')[0] === 'metas') carregarMetas(); if (location.hash.replace(/^#/, '').split('/')[0] === 'numeros') carregarInd(); if (location.hash.replace(/^#/, '').split('/')[0] === 'fotos') carregarFotos(); } irPeloLink(); carregarTudo(); icChecar(); acChecar(); avisosEstado().catch(e => console.warn('avisos:', e)); } else { document.querySelectorAll('.painel').forEach(p => p.classList.toggle('on', p.id === 'p-login')); }
 });
 
 /* ---------- abas ---------- */
@@ -529,7 +531,7 @@ function mostrar(p) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.p === p));
   document.querySelectorAll('.painel').forEach(x => x.classList.toggle('on', x.id === 'p-' + p));
 }
-$('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; if (t.dataset.p === 'intel') { if (!INTEL_OK) return; mostrar('intel'); icAbrir(); return; } if (!VE_TUDO && !['conversas', 'leads', 'metas', 'numeros', 'fotos'].includes(t.dataset.p)) return;
+$('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; if (t.dataset.p === 'academy') { if (!AC_OK) return; mostrar('academy'); acAbrir(''); return; } if (t.dataset.p === 'intel') { if (!INTEL_OK) return; mostrar('intel'); icAbrir(); return; } if (!VE_TUDO && !['conversas', 'leads', 'metas', 'numeros', 'fotos'].includes(t.dataset.p)) return;
   // celular (Luis, 20/11/2026): tocar em "Conversas" com uma conversa aberta volta para a lista, sem rolar até a seta; no PC a lista já fica ao lado
   if (t.dataset.p === 'conversas' && matchMedia('(max-width:760px)').matches && document.querySelector('.chat')?.classList.contains('aberta')) { document.querySelector('.chat').classList.remove('aberta'); mostrar('conversas'); window.scrollTo(0, 0); lembrarHash('#conversas'); return; }
   mostrar(t.dataset.p); if (t.dataset.p === 'metas') carregarMetas(); if (t.dataset.p === 'numeros') carregarInd(); if (t.dataset.p === 'fotos') carregarFotos(); lembrarHash(t.dataset.p === 'conversas' ? (CONV ? '#conversas/' + CONV.telefone : '#conversas') : '#' + t.dataset.p); });
@@ -1573,6 +1575,38 @@ function renderDeps() {
 /* ---------- Inteligência (Luis, 08/12/2026): quatro abas dentro do painel, só para a diretoria.
    Quem decide o acesso é a função ic-painel (confere o login e a lista da diretoria a cada chamada); aqui a aba só aparece depois do "sim" dela.
    Esta área lê indicadores e pacotes mascarados e registra a conferência. Não envia nada para fora, não liga o analista e não mexe no atendimento. ---------- */
+/* ---------- RVB Academy (09/12/2026): área de treinamento. A tela fica em academy.js e só é carregada ao abrir a aba.
+   Fala só com a função "academy" (tabelas ac_*): não toca em conversa, lead nem Pipedrive reais. ---------- */
+const AC_FN = SUPABASE_URL + '/functions/v1/academy';
+let AC_OK = false, AC_MOD = null;
+async function acApi(body) {
+  const { data: { session } } = await sb.auth.getSession(); if (!session) throw new Error('sem login');
+  const r = await fetch(AC_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ ok: false, erro: 'resposta inválida do servidor' }));
+  if (!j.ok) { const e = new Error(j.erro || 'erro'); e.status = r.status; throw e; }
+  return j.dados;
+}
+async function acChecar() {
+  const tab = document.querySelector('.tab[data-p="academy"]'), naAc = location.hash.replace(/^#/, '').split('/')[0] === 'academy';
+  if (AC_OK) { tab.hidden = false; if (naAc) mostrar('academy'); return; }   // renovação da sessão: não refaz a tela nem perde o caso aberto
+  try { await acApi({ acao: 'inicio' }); } catch { return; }   // 403 enquanto não for liberado para a pessoa: a aba nem aparece
+  AC_OK = true; tab.hidden = false;
+  if (naAc) { mostrar('academy'); acAbrir(location.hash); }
+}
+async function acAbrir(h) {
+  const raiz = $('#acCorpo');
+  try {
+    const primeira = !AC_MOD;   // voltar para a aba não refaz a tela: o caso aberto continua onde estava
+    if (!AC_MOD) {
+      if (!document.querySelector('link[data-ac]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = './academy.css?v=1'; l.dataset.ac = '1'; document.head.appendChild(l); }
+      raiz.innerHTML = '<p class="muted">Carregando…</p>';
+      AC_MOD = await import('./academy.js?v=1');
+      AC_MOD.iniciar({ raiz, api: acApi, hash: lembrarHash });
+    }
+    if (primeira || h) await AC_MOD.abrir(h || '#academy'); else lembrarHash(AC_MOD.onde());
+  } catch (e) { raiz.innerHTML = '<div class="card">Não foi possível abrir o RVB Academy. ' + esc(e.message || e) + '</div>'; }
+}
+
 const IC_FN = SUPABASE_URL + '/functions/v1/ic-painel';
 let IC_SUSP = new Set(), IC_SI = -1;
 let IC_PAPEL = null, IC_OA = null;
