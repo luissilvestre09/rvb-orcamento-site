@@ -451,7 +451,7 @@ body.so-meu .sc{display:none}
         <button data-ic-aba="analises">Análises</button>
         <button data-ic-aba="projeto">Projeto</button>
       </div>
-      <span class="muted small" id="icAtual"></span><span class="muted small" style="margin-left:auto">Inteligência v1.4 · 08/12/2026</span>
+      <span class="muted small" id="icAtual"></span><span class="muted small" style="margin-left:auto">Inteligência v1.5 · 09/12/2026</span>
     </div>
     <div id="icCorpo"><div class="card muted">Carregando…</div></div>
   </div>
@@ -1610,6 +1610,7 @@ async function acAbrir(h) {
 const IC_FN = SUPABASE_URL + '/functions/v1/ic-painel';
 let IC_SUSP = new Set(), IC_SI = -1;
 let IC_PAPEL = null, IC_OA = null;
+let IC_SEQ = 0;   // cada abertura de caso ganha um número; resposta que chega de uma seleção anterior é descartada
 const IC_DIM = { diagnostico: '1. Diagnóstico', contexto: '2. Aproveitamento do contexto', agilidade: '3. Agilidade', comunicacao: '4. Clareza da comunicação', recomendacao: '5. Adequação da recomendação', persuasao: '6. Persuasão e demonstração de valor', objecoes: '7. Objeções e restrições', intencao: '8. Intenção e avanço para proposta', passagem: '9. Passagem de bastão', silencio: '10. Silêncio, pendências e retomada', conducao: '11. Condução do próximo passo', registro: '12. Registros e políticas' };
 const IC_NOTA = { nao_se_aplica: 'Não se aplica', evidencia_insuficiente: 'Evidência insuficiente' };
 const icDt = (s) => s ? new Date(s).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
@@ -1700,8 +1701,8 @@ async function icVisao(jaTem) {
           <div class="ic-item"><b>3. Autorização de envio à OpenAI (só você)</b><span class="tag ${(r.amostra || {}).liberados ? 'resg' : 'ok'}">${(r.amostra || {}).liberados || 0} liberados</span><small>Nenhuma das duas etapas anteriores libera envio.</small></div></div>
         <div class="card"><h3 class="ic-h">Exceções relevantes (${(r.excecoes || []).length})</h3>${(r.excecoes || []).map(x => `<div class="ic-item"><b>Caso ${x.id} · ${esc(x.modo)}</b><span><span class="tag ${x.resultado === 'reprovado' ? 'resg' : 'parcial'}">${x.resultado === 'reprovado' ? 'Reprovado' : 'Atenção'}</span> <button class="btn" style="padding:2px 10px" data-ic-caso="${x.id}" data-ic-modo="${esc(x.modo)}">Abrir</button></span><small>${esc((x.motivos || []).join(' · '))}</small></div>`).join('') || '<span class="muted">Nenhuma exceção.</span>'}</div>
         <div class="card"><h3 class="ic-h">Sua amostra para validação</h3><div class="ic-chips">${(r.amostra_luis || []).map(u => `<button data-ic-caso="${u.id}" data-ic-modo="retrospectivo">Caso ${u.id} ${icTag(u.estado)}</button>`).join('') || '<span class="muted">Amostra ainda não definida.</span>'}</div><p class="muted small" style="margin:8px 0 0">Poucos casos, só para você julgar se a máscara e a revisão técnica estão no nível certo. O restante fica na fila do revisor.</p></div>
-        <div class="card"><h3 class="ic-h">Últimas conferências</h3>${(r.conferencias || []).map(c => `<div class="ic-item"><b>Caso ${c.caso} · ${esc(c.modo)}</b>${icTag(c.decisao)}<small>${esc(c.revisor)} · ${dt(c.quando)}</small></div>`).join('') || '<span class="muted">Nenhuma conferência registrada ainda.</span>'}
-          <p class="muted small" style="margin:10px 0 0">Máscara ${esc(r.mascara || '')} · última preparação em ${dt(r.ultima_preparacao)}</p></div>
+        <div class="card"><h3 class="ic-h">Últimas conferências</h3>${(r.conferencias || []).map(c => `<div class="ic-item"><b>Caso ${c.caso} · ${esc(c.modo)}</b>${icTag(c.decisao)}<small>${esc(c.revisor)} · ${icDt(c.quando)}</small></div>`).join('') || '<span class="muted">Nenhuma conferência registrada ainda.</span>'}
+          <p class="muted small" style="margin:10px 0 0">Máscara ${esc(r.mascara || '')} · última preparação em ${icDt(r.ultima_preparacao)}</p></div>
       </div>
     </div>`;
 }
@@ -1726,8 +1727,14 @@ async function icConferencia(caso, modo) {
   if (caso) icCaso(caso, modo || 'retrospectivo');
 }
 async function icCaso(id, modo) {
-  IC_MODO = modo; IC_ORIG = null; $('#icDet').innerHTML = `<div class="card muted">Abrindo o caso ${id}…</div>`;
-  try { IC_PAC = await icApi({ acao: 'pacote', id, modo }); if (!IC_PAC) throw new Error('este caso não tem pacote neste modo'); } catch (e) { IC_PAC = null; $('#icDet').innerHTML = `<div class="ic-aviso erro">Não foi possível abrir o caso: ${esc(e.message)}</div>`; return; }
+  const seq = ++IC_SEQ;
+  IC_MODO = modo; IC_ORIG = null; IC_PAC = null; $('#icDet').innerHTML = `<div class="card muted">Abrindo o caso ${id}…</div>`;
+  let pac;
+  try { pac = await icApi({ acao: 'pacote', id, modo }); if (!pac) throw new Error('este caso não tem pacote neste modo'); }
+  catch (e) { if (seq !== IC_SEQ) return; IC_PAC = null; $('#icDet').innerHTML = `<div class="ic-aviso erro">Não foi possível abrir o caso: ${esc(e.message)}</div>`; return; }
+  if (seq !== IC_SEQ) return;                                   // o usuário já abriu outro caso ou modo: esta resposta é antiga
+  if (Number(pac.amostra_id) !== Number(id) || pac.modo !== modo) { $('#icDet').innerHTML = '<div class="ic-aviso erro">A resposta recebida não corresponde ao caso pedido. Abra o caso de novo.</div>'; return; }
+  IC_PAC = pac;
   $('#icLista').innerHTML = icListaHtml(); icPacoteHtml();
   if (matchMedia('(max-width:900px)').matches) $('#icDet').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -1744,7 +1751,7 @@ function icPacoteHtml() {
     ${IC_MSG ? `<div class="ic-aviso ${IC_MSG[1]}">${esc(IC_MSG[0])}</div>` : ''}
     <div class="card ic-cab"><span class="t">Caso ${p.amostra_id}</span>
       ${['retrospectivo', 'operacional'].filter(m => icPac(caso, m)).map(m => `<button class="btn ${m === p.modo ? 'primario' : ''}" data-ic-caso="${p.amostra_id}" data-ic-modo="${m}">${m === 'retrospectivo' ? 'Retrospectivo' : 'Operacional'}</button>`).join('')}
-      ${icTag(p.estado)}<span class="ic-mono muted">máscara ${esc(p.versao)} · assinatura ${esc(String(p.hash).slice(0, 12))}</span><span class="muted small">preparado em ${dt(p.preparado_em)}${p.corte_em ? ' · corte em ' + dt(p.corte_em) : ''}</span></div>
+      ${icTag(p.estado)}<span class="ic-mono muted">máscara ${esc(p.versao)} · assinatura ${esc(String(p.hash).slice(0, 12))}</span><span class="muted small">preparado em ${icDt(p.preparado_em)}${p.corte_em ? ' · corte em ' + icDt(p.corte_em) : ''}</span></div>
     <div class="card"><div class="ic-cab" style="margin-bottom:8px"><h3 class="ic-h" style="margin:0">Revisão técnica automática</h3>${icTec(tec)}<span class="muted small">${tec ? 'versão ' + esc(tec.versao) + ' · ' + icDt(tec.quando) : ''}</span></div>
       ${tec ? ((tec.achados || []).map(a => `<div class="ic-item"><b>${esc(a.descricao)}${a.codigo ? ' ' + icCor(a.codigo) : ''}</b><span class="tag ${a.gravidade === 'bloqueio' ? 'resg' : 'parcial'}">${a.gravidade === 'bloqueio' ? 'Bloqueio' : 'Atenção'}</span>${(a.mensagens || []).length ? `<small>Mensagens: ${a.mensagens.map(id => `<a href="#" data-ic-msg="${esc(id)}">${esc(id)}</a>`).join(', ')}</small>` : ''}</div>`).join('') || 'Nenhum apontamento: nomes, números, papéis e horários conferem com o original.') : 'Este pacote ainda não passou pela revisão técnica.'}
       <p class="muted small" style="margin:8px 0 0">A revisão técnica compara o original com o mascarado. Ela orienta a leitura; não substitui a conferência humana nem libera envio.</p></div>
@@ -1769,11 +1776,19 @@ function icPacoteHtml() {
       <textarea id="icObs" placeholder="Ex.: [ENTIDADE_3] é palavra comum; o nome do cliente aparece na mensagem das 14h02."></textarea>
       <div class="acoes"><button class="btn primario" data-ic-decidir="conferido">Registrar como conferido</button><button class="btn nao" data-ic-decidir="rejeitado">Rejeitar e pedir nova preparação</button></div>
       <p class="muted small" style="margin:8px 0 0">O registro guarda seu login, o horário, a versão da máscara e a assinatura exata. Se o pacote tiver mudado desde que você abriu, o servidor recusa. Conferir não libera envio.</p>
-      ${(p.historico || []).length ? `<h3 class="ic-h" style="margin-top:14px">Histórico deste caso neste modo</h3><div class="ic-rol"><table><tr><th>Quando</th><th>Decisão</th><th>Revisor</th><th>Máscara</th><th>Assinatura</th><th>Observação</th></tr>${p.historico.map(h => `<tr><td>${dt(h.quando)}</td><td>${icTag(h.decisao)}</td><td>${esc(h.revisor)}</td><td>${esc(h.versao)}</td><td class="ic-mono">${esc(h.hash)}</td><td>${esc(h.observacao || '')}</td></tr>`).join('')}</table></div>` : ''}</div>`;
+      ${(p.historico || []).length ? `<h3 class="ic-h" style="margin-top:14px">Histórico deste caso neste modo</h3><div class="ic-rol"><table><tr><th>Quando</th><th>Decisão</th><th>Revisor</th><th>Máscara</th><th>Assinatura</th><th>Observação</th></tr>${p.historico.map(h => `<tr><td>${icDt(h.quando)}</td><td>${icTag(h.decisao)}</td><td>${esc(h.revisor)}</td><td>${esc(h.versao)}</td><td class="ic-mono">${esc(h.hash)}</td><td>${esc(h.observacao || '')}</td></tr>`).join('')}</table></div>` : ''}</div>`;
   IC_MSG = null;
 }
 async function icOriginal() {
-  try { IC_ORIG = await icApi({ acao: 'original', id: IC_PAC.amostra_id, modo: IC_PAC.modo }); } catch (e) { IC_MSG = ['Não foi possível abrir o original: ' + e.message, 'erro']; }
+  if (!IC_PAC) return;
+  const seq = IC_SEQ, pedido = { id: IC_PAC.amostra_id, modo: IC_PAC.modo, hash: IC_PAC.hash };
+  let orig = null, erro = null;
+  try { orig = await icApi({ acao: 'original', id: pedido.id, modo: pedido.modo }); } catch (e) { erro = e; }
+  // a resposta só vale para o MESMO caso, modo e versão de pacote que estavam abertos quando o pedido saiu e que continuam abertos agora
+  if (seq !== IC_SEQ || !IC_PAC || Number(IC_PAC.amostra_id) !== Number(pedido.id) || IC_PAC.modo !== pedido.modo || IC_PAC.hash !== pedido.hash) return;
+  if (erro) IC_MSG = ['Não foi possível abrir o original: ' + erro.message, 'erro'];
+  else if (!orig || Number(orig.amostra_id) !== Number(pedido.id) || orig.modo !== pedido.modo || orig.pacote_hash !== pedido.hash) { IC_ORIG = null; IC_MSG = ['O original recebido não corresponde a esta versão do pacote e não foi exibido. Abra o caso de novo.', 'erro']; }
+  else IC_ORIG = orig;
   const y = scrollY, si = IC_SI; icPacoteHtml(); IC_SI = si; scrollTo(0, y);
 }
 async function icDecidir(decisao) {
@@ -1795,9 +1810,23 @@ async function icAnalises() {
   try { if (!IC_RES) IC_RES = await icApi({ acao: 'resumo' }); IC_OA = await icApi({ acao: 'openai' }); } catch (e) { return icErro(e); }
   const oa = IC_OA || {}, f = oa.ficticio, x = f && f.resultado;
   const nota = (v) => IC_NOTA[v] || (v + ' de 4');
+  const sn = (v, sim, nao) => v === true ? sim : v === false ? nao : 'não confirmado';
+  const usavel = !!f && (f.utilizavel === true || (f.utilizavel == null && f.situacao === 'ok'));   // análises antigas não têm o campo
+  const est = oa.estado, num = (v) => (typeof v === 'number' ? String(v) : 'não confirmado');
+  const estado = !est ? '<span class="muted small">Estado do analista e histórico de envios: <b>não confirmado</b> (o servidor não informou).</span>' : `<div class="ic-trava" style="margin-top:8px">
+      <span>Analista para a operação</span><span class="tag ${est.analista_ligado === false ? 'ok' : 'resg'}">${sn(est.analista_ligado, 'LIGADO', 'desligado')}</span>
+      <span>Envio de conversa real</span><span class="tag ${est.envio_real_autorizado === false ? 'ok' : 'resg'}">${sn(est.envio_real_autorizado, 'AUTORIZADO', 'não autorizado')}</span>
+      <span>Casos liberados para envio</span><span class="tag">${num(est.casos_liberados)}</span>
+      <span>Envios de conversa real já feitos</span><span class="tag ${est.envios_reais === 0 ? 'ok' : 'resg'}">${num(est.envios_reais)}${est.ultimo_envio_real ? ' · último em ' + icDt(est.ultimo_envio_real) : ''}</span>
+      <span>Envios de teste fictício</span><span class="tag cont">${num(est.envios_ficticios)}</span>
+      ${est.envios_sem_analise ? `<span>Envios sem análise gravada</span><span class="tag resg">${num(est.envios_sem_analise)} · conferir</span>` : ''}
+    </div>`;
   const ev = (l) => (l || []).map(e => `<span class="ic-cod">${esc(e.ref)}</span> ${icCor(e.trecho || '')}`).join('<br>');
   const teste = !f ? '<div class="card ic-vazio"><b>Nenhum teste registrado</b>O analista ainda não rodou nem com dados fictícios.</div>' : `
-    <div class="ic-aviso ${f.situacao === 'ok' ? 'bom' : 'erro'}" style="margin-bottom:14px"><b>Teste com dados FICTÍCIOS</b> · conversa inventada, nenhuma pessoa ou empresa real. Formato de saída: ${f.situacao === 'ok' ? 'válido' : 'com problema (' + esc(f.erro || '') + ')'}.</div>
+    <div class="ic-aviso ${usavel ? 'bom' : 'erro'}" style="margin-bottom:14px"><b>Teste com dados FICTÍCIOS</b> · conversa inventada, nenhuma pessoa ou empresa real.<br>
+      Análise nº ${esc(String(f.id ?? '?'))} · ${icDt(f.quando)} · esquema ${esc(f.esquema || '?')} · instruções ${esc([...new Set((f.instrucoes || []).map(i => 'v' + i.versao))].join(', ') || '?')}${f.execucao ? ' · execução ' + esc(f.execucao) : ''}<br>
+      Formato do JSON: <b>${sn(f.formato_valido, 'válido', 'com problema')}</b> · Pacote, segundo o analista: <b>${sn(f.pacote_valido, 'válido', 'INVÁLIDO')}</b> · Conclusões: <b>${sn(f.utilizavel, 'utilizáveis', 'NÃO utilizáveis')}</b>${f.erro ? '<br>' + esc(f.erro) : ''}</div>
+    ${usavel ? '' : '<div class="ic-aviso erro" style="margin-bottom:14px">Esta análise NÃO pode ser usada. O conteúdo abaixo fica só como registro do diagnóstico; as recomendações não estão aprovadas.</div>'}
     <div class="cards">
       <div class="card kpi"><div class="n" style="font-size:20px">${esc(f.modelo || '')}</div><div class="l">modelo que respondeu</div></div>
       <div class="card kpi"><div class="n">US$ ${Number(f.custo_usd || 0).toFixed(4)}</div><div class="l">custo da análise</div></div>
@@ -1817,7 +1846,7 @@ async function icAnalises() {
         <div class="card"><h3 class="ic-h">Achados (${(x.achados || []).length})</h3>${(x.achados || []).map(a => `<div class="ic-item"><b>${icCor(a.observacao || '')}</b><span><span class="tag ${a.gravidade === 'alta' ? 'resg' : a.gravidade === 'media' ? 'parcial' : 'cont'}">gravidade ${esc(a.gravidade)}</span> <span class="tag cont">confiança ${esc(a.confianca)}</span></span><small>${esc(IC_DIM[a.dimensao] || a.dimensao)} · etapa: ${esc(a.etapa_responsavel)}<br>${ev(a.evidencias)}<br>Próxima ação: ${icCor(a.proxima_acao || '')}</small></div>`).join('') || '<span class="muted">Nenhum.</span>'}</div>
         ${(x.perguntas_para_luis || []).length ? `<div class="card"><h3 class="ic-h">Perguntas para você</h3>${x.perguntas_para_luis.map(q => `<div class="ic-item"><span>${icCor(q)}</span></div>`).join('')}</div>` : ''}
       </div></div>` : ''}`;
-  $('#icCorpo').innerHTML = `<div class="card" style="margin-bottom:14px"><div class="ic-cab"><h3 class="ic-h" style="margin:0">Análises com dados reais</h3><span class="tag ${oa.analises_reais ? 'resg' : 'ok'}">${oa.analises_reais || 0}</span><span class="muted small">O analista está desligado para a operação e nenhuma conversa real foi enviada. Instruções em uso: ${esc([...new Set((oa.instrucoes || []).map(i => 'v' + i.versao))].join(', ') || 'nenhuma registrada')}.</span></div></div>${teste}`;
+  $('#icCorpo').innerHTML = `<div class="card" style="margin-bottom:14px"><div class="ic-cab"><h3 class="ic-h" style="margin:0">Análises com dados reais</h3><span class="tag ${oa.analises_reais === 0 ? 'ok' : 'resg'}">${num(oa.analises_reais)}</span><span class="muted small">Instruções registradas: ${esc([...new Set((oa.instrucoes || []).map(i => 'v' + i.versao))].join(', ') || 'nenhuma')}.</span></div>${estado}</div>${teste}`;
 }
 async function icProjeto() {
   $('#icAtual').textContent = '';
