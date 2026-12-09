@@ -449,7 +449,7 @@ body.so-meu .sc{display:none}
         <button data-ic-aba="analises">Análises</button>
         <button data-ic-aba="projeto">Projeto</button>
       </div>
-      <span class="muted small" id="icAtual"></span><span class="muted small" style="margin-left:auto">Inteligência v1.2 · 08/12/2026</span>
+      <span class="muted small" id="icAtual"></span><span class="muted small" style="margin-left:auto">Inteligência v1.3 · 08/12/2026</span>
     </div>
     <div id="icCorpo"><div class="card muted">Carregando…</div></div>
   </div>
@@ -1575,7 +1575,9 @@ function renderDeps() {
    Esta área lê indicadores e pacotes mascarados e registra a conferência. Não envia nada para fora, não liga o analista e não mexe no atendimento. ---------- */
 const IC_FN = SUPABASE_URL + '/functions/v1/ic-painel';
 let IC_SUSP = new Set(), IC_SI = -1;
-let IC_PAPEL = null;
+let IC_PAPEL = null, IC_OA = null;
+const IC_DIM = { diagnostico: '1. Diagnóstico', contexto: '2. Aproveitamento do contexto', agilidade: '3. Agilidade', comunicacao: '4. Clareza da comunicação', recomendacao: '5. Adequação da recomendação', persuasao: '6. Persuasão e demonstração de valor', objecoes: '7. Objeções e restrições', intencao: '8. Intenção e avanço para proposta', passagem: '9. Passagem de bastão', silencio: '10. Silêncio, pendências e retomada', conducao: '11. Condução do próximo passo', registro: '12. Registros e políticas' };
+const IC_NOTA = { nao_se_aplica: 'Não se aplica', evidencia_insuficiente: 'Evidência insuficiente' };
 const icDt = (s) => s ? new Date(s).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
 const IC_TEC = { aprovado: ['Técnica: sem apontamento', 'ok'], atencao: ['Técnica: atenção', 'parcial'], reprovado: ['Técnica: reprovado', 'resg'] };
 const icTec = (t) => { if (!t) return '<span class="tag cont">Sem revisão técnica</span>'; const x = IC_TEC[t.resultado] || [t.resultado, 'cont']; const n = (t.bloqueios || 0) + (t.atencoes || 0); return `<span class="tag ${x[1]}">${x[0]}${n ? ' · ' + n : ''}</span>`; };
@@ -1615,7 +1617,8 @@ const icErro = (e) => { $('#icCorpo').innerHTML = `<div class="ic-aviso erro">N�
 const icN = (modo, estado) => ((IC_RES.pacotes || []).filter(p => (!modo || p.modo === modo) && (!estado || p.estado === estado)).reduce((a, p) => a + p.n, 0));
 
 async function icVisao(jaTem) {
-  try { if (!jaTem || !IC_RES) IC_RES = await icApi({ acao: 'resumo' }); } catch (e) { return icErro(e); }
+  try { if (!jaTem || !IC_RES) IC_RES = await icApi({ acao: 'resumo' }); IC_OA = await icApi({ acao: 'openai' }).catch(() => null); } catch (e) { return icErro(e); }
+  const oa = IC_OA || {}, venc = oa.dias_restantes != null && oa.dias_restantes <= (oa.aviso_dias || 10);
   const r = IC_RES, t = r.travas || {}, tot = icN(), conf = icN(null, 'conferido'), rej = icN(null, 'rejeitado'), pend = icN(null, 'pendente');
   const minha = (r.pendencias || []).find(p => p.responsavel === 'Luis' && p.estado === 'pendente');
   const feitas = (r.etapas || []).filter(e => e.estado === 'concluido').length, nEt = (r.etapas || []).length || 1;
@@ -1623,6 +1626,7 @@ async function icVisao(jaTem) {
   const seguro = String(t.analista_ligado) === 'false' && String(t.envio_real_autorizado) === 'false' && !(r.amostra || {}).liberados && !r.envios;
   $('#icCorpo').innerHTML = `
     ${minha ? `<div class="ic-acao"><div><div class="l">Próxima ação que depende de você</div><div class="t">${esc(minha.titulo)}</div><div class="d">${esc(minha.detalhe || '')}</div></div>${/conferir/i.test(minha.titulo) ? '<button class="btn" data-ic-ir="conferencia">Abrir a conferência</button>' : ''}</div>` : `<div class="ic-aviso bom" style="margin-bottom:14px">Nada depende de você neste momento.</div>`}
+    ${venc ? `<div class="ic-aviso erro" style="margin-bottom:14px"><b>A chave da OpenAI ${oa.dias_restantes < 0 ? 'venceu' : 'vence em ' + oa.dias_restantes + ' dia(s)'}</b> (${icData(oa.chave_expira_em)}/${String(oa.chave_expira_em).slice(0, 4)}). Gere uma nova no projeto da OpenAI e atualize o secret OPENAI_ANALISTA_API_KEY no Supabase.</div>` : ''}
     <div class="cards">
       <div class="card kpi"><div class="n">${tot}</div><div class="l">pacotes preparados (${icN('retrospectivo')} retrospectivos, ${icN('operacional')} operacionais)</div></div>
       <div class="card kpi"><div class="n">${conf}<small class="muted" style="font-size:16px"> de ${tot}</small></div><div class="l">conferidos${rej ? ` · ${rej} rejeitados` : ''}</div></div>
@@ -1647,6 +1651,13 @@ async function icVisao(jaTem) {
             <span>Teto de gasto</span><span class="tag">US$ ${esc(t.teto_usd_dia ?? '')} por dia · US$ ${esc(t.teto_usd_mes ?? '')} por mês</span>
             <span>Reserva de validação</span><span class="tag ok">${(r.amostra || {}).validacao || 0} casos preservados</span>
           </div></div>
+        <div class="card"><h3 class="ic-h">OpenAI · credencial e consumo</h3><div class="ic-trava">
+            <span>Chave do analista</span><span class="tag ${venc ? 'resg' : 'ok'}">${oa.chave_expira_em ? 'vence em ' + icData(oa.chave_expira_em) + '/' + String(oa.chave_expira_em).slice(0, 4) + ' · ' + oa.dias_restantes + ' dias' : 'sem registro'}</span>
+            <span>Aviso de renovação</span><span class="tag">${oa.aviso_dias || 10} dias antes, aqui na Visão geral</span>
+            <span>Modelo</span><span class="tag">${esc(oa.modelo || '')}</span>
+            <span>Gasto no mês (controle do Supabase)</span><span class="tag">US$ ${Number(oa.gasto_mes_usd || 0).toFixed(2)} de ${Number(oa.teto_mes_usd || 0).toFixed(0)}</span>
+            <span>Análises com dados reais</span><span class="tag ${oa.analises_reais ? 'resg' : 'ok'}">${oa.analises_reais || 0}</span>
+          </div><p class="muted small" style="margin:8px 0 0">${esc(oa.projeto || '')}</p></div>
         <div class="card"><h3 class="ic-h">Prioridades</h3>${(r.pendencias || []).map(p => `<div class="ic-item"><b>${esc(p.titulo)}</b><span>${icTag(p.estado)} <span class="tag cont">${esc(p.responsavel || '')}</span></span><small>${esc(p.detalhe || '')}</small></div>`).join('') || '<span class="muted">Sem pendências abertas.</span>'}</div>
         <div class="card"><h3 class="ic-h">Conferência em três etapas separadas</h3>
           <div class="ic-item"><b>1. Revisão técnica (automática)</b><span class="tag ok">${((r.tecnica || {}).aprovado || 0) + ((r.tecnica || {}).atencao || 0) + ((r.tecnica || {}).reprovado || 0)} de ${tot} pacotes</span><small>${(r.tecnica || {}).mensagens || 0} mensagens comparadas com o original: ${(r.tecnica || {}).aprovado || 0} pacotes sem apontamento, ${(r.tecnica || {}).atencao || 0} com ponto de atenção, ${(r.tecnica || {}).reprovado || 0} reprovados.</small></div>
@@ -1746,17 +1757,32 @@ async function icDecidir(decisao) {
 
 async function icAnalises() {
   $('#icAtual').textContent = '';
-  try { if (!IC_RES) IC_RES = await icApi({ acao: 'resumo' }); } catch (e) { return icErro(e); }
-  $('#icCorpo').innerHTML = `<div class="card ic-vazio"><b>Ainda não há análises</b>O analista está desligado e nenhuma conversa foi enviada. ${IC_RES.analises || 0} análises registradas.</div>
-    <div class="ic-grid" style="margin-top:14px">
-      <div class="card"><h3 class="ic-h">O que vai aparecer aqui</h3>
-        <div class="ic-item"><b>Resultado do analista OpenAI e do Claude, lado a lado</b><small>O mesmo pacote mascarado, lido pelas duas inteligências, com o que cada uma concluiu.</small></div>
-        <div class="ic-item"><b>Onde concordam e onde divergem</b><small>Comparação por dimensão de avaliação, com destaque para as divergências que pedem decisão humana.</small></div>
-        <div class="ic-item"><b>Evidências</b><small>Cada conclusão apontando as mensagens do pacote que a sustentam.</small></div>
-        <div class="ic-item"><b>Recomendações comerciais</b><small>O que fazer com o negócio, com o grau de confiança e a validação de quem revisou.</small></div></div>
-      <div class="card"><h3 class="ic-h">O que falta para a primeira análise</h3>
-        ${(IC_RES.pendencias || []).map(p => `<div class="ic-item"><b>${esc(p.titulo)}</b><span>${icTag(p.estado)} <span class="tag cont">${esc(p.responsavel || '')}</span></span></div>`).join('')}</div>
-    </div>`;
+  try { if (!IC_RES) IC_RES = await icApi({ acao: 'resumo' }); IC_OA = await icApi({ acao: 'openai' }); } catch (e) { return icErro(e); }
+  const oa = IC_OA || {}, f = oa.ficticio, x = f && f.resultado;
+  const nota = (v) => IC_NOTA[v] || (v + ' de 4');
+  const ev = (l) => (l || []).map(e => `<span class="ic-cod">${esc(e.ref)}</span> ${icCor(e.trecho || '')}`).join('<br>');
+  const teste = !f ? '<div class="card ic-vazio"><b>Nenhum teste registrado</b>O analista ainda não rodou nem com dados fictícios.</div>' : `
+    <div class="ic-aviso ${f.situacao === 'ok' ? 'bom' : 'erro'}" style="margin-bottom:14px"><b>Teste com dados FICTÍCIOS</b> · conversa inventada, nenhuma pessoa ou empresa real. Formato de saída: ${f.situacao === 'ok' ? 'válido' : 'com problema (' + esc(f.erro || '') + ')'}.</div>
+    <div class="cards">
+      <div class="card kpi"><div class="n" style="font-size:20px">${esc(f.modelo || '')}</div><div class="l">modelo que respondeu</div></div>
+      <div class="card kpi"><div class="n">US$ ${Number(f.custo_usd || 0).toFixed(4)}</div><div class="l">custo da análise</div></div>
+      <div class="card kpi"><div class="n">${(Number(f.duracao_ms || 0) / 1000).toFixed(1)} s</div><div class="l">tempo de processamento</div></div>
+      <div class="card kpi"><div class="n">${f.entrada_tokens || 0}<small class="muted" style="font-size:16px"> + ${f.saida_tokens || 0}</small></div><div class="l">tokens de entrada + saída</div></div>
+    </div>
+    ${x ? `<div class="ic-grid">
+      <div class="ic-col">
+        <div class="card"><h3 class="ic-h">Resumo e estado da oportunidade</h3><p style="margin:0 0 8px">${icCor(x.resumo_factual || '')}</p><p style="margin:0"><b>Estado:</b> ${icCor(x.estado_oportunidade || '')}</p>
+          ${(x.limitacoes || []).length ? `<p class="muted small" style="margin:8px 0 0">Limitações: ${esc(x.limitacoes.join(' · '))}</p>` : ''}</div>
+        <div class="card"><h3 class="ic-h">As 12 dimensões</h3>${(x.dimensoes || []).map(d => `<div class="ic-item"><b>${esc(IC_DIM[d.id] || d.id)}</b><span class="tag ${/^[01]$/.test(d.resultado) ? 'resg' : d.resultado === '2' ? 'parcial' : /^[34]$/.test(d.resultado) ? 'ok' : 'cont'}">${esc(nota(d.resultado))}</span><small>${icCor(d.justificativa || '')}${(d.evidencias || []).length ? '<br>' + ev(d.evidencias) : ''}</small></div>`).join('')}</div>
+      </div>
+      <div class="ic-col">
+        <div class="card"><h3 class="ic-h">Ações prioritárias (${(x.acoes_prioritarias || []).length})</h3>${(x.acoes_prioritarias || []).map(a => `<div class="ic-item"><b>${icCor(a.acao || '')}</b><span><span class="tag">${esc(String(a.tipo || '').replace(/_/g, ' '))}</span> <span class="tag cont">${esc(a.responsavel_sugerido || '')}</span></span><small>${icCor(a.finalidade || '')}${a.dependencias ? '<br>Depende de: ' + icCor(a.dependencias) : ''}${a.rascunho_mensagem ? '<br><i>Rascunho:</i> ' + icCor(a.rascunho_mensagem) : ''}</small></div>`).join('') || '<span class="muted">Nenhuma.</span>'}</div>
+        <div class="card"><h3 class="ic-h">Pendências e silêncio</h3>${(x.pendencias || []).map(p => `<div class="ic-item"><b>${icCor(p.objeto || '')}</b><span class="tag">${esc(String(p.situacao || '').replace(/_/g, ' '))}</span><small>${icCor(p.responsavel || '')} · ${esc(p.referencia || '')}</small></div>`).join('')}
+          <p class="small" style="margin:8px 0 0"><b>Motivo declarado:</b> ${icCor((x.silencio || {}).motivo_declarado || 'não há')}<br><b>Sinal observado:</b> ${icCor((x.silencio || {}).sinal_observado || 'não há')}<br><b>Hipótese:</b> ${icCor((x.silencio || {}).hipotese || 'não há')}</p></div>
+        <div class="card"><h3 class="ic-h">Achados (${(x.achados || []).length})</h3>${(x.achados || []).map(a => `<div class="ic-item"><b>${icCor(a.observacao || '')}</b><span><span class="tag ${a.gravidade === 'alta' ? 'resg' : a.gravidade === 'media' ? 'parcial' : 'cont'}">gravidade ${esc(a.gravidade)}</span> <span class="tag cont">confiança ${esc(a.confianca)}</span></span><small>${esc(IC_DIM[a.dimensao] || a.dimensao)} · etapa: ${esc(a.etapa_responsavel)}<br>${ev(a.evidencias)}<br>Próxima ação: ${icCor(a.proxima_acao || '')}</small></div>`).join('') || '<span class="muted">Nenhum.</span>'}</div>
+        ${(x.perguntas_para_luis || []).length ? `<div class="card"><h3 class="ic-h">Perguntas para você</h3>${x.perguntas_para_luis.map(q => `<div class="ic-item"><span>${icCor(q)}</span></div>`).join('')}</div>` : ''}
+      </div></div>` : ''}`;
+  $('#icCorpo').innerHTML = `<div class="card" style="margin-bottom:14px"><div class="ic-cab"><h3 class="ic-h" style="margin:0">Análises com dados reais</h3><span class="tag ${oa.analises_reais ? 'resg' : 'ok'}">${oa.analises_reais || 0}</span><span class="muted small">O analista está desligado para a operação e nenhuma conversa real foi enviada. Instruções em uso: ${esc([...new Set((oa.instrucoes || []).map(i => 'v' + i.versao))].join(', ') || 'nenhuma registrada')}.</span></div></div>${teste}`;
 }
 async function icProjeto() {
   $('#icAtual').textContent = '';
