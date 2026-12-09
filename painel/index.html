@@ -449,7 +449,7 @@ body.so-meu .sc{display:none}
         <button data-ic-aba="analises">Análises</button>
         <button data-ic-aba="projeto">Projeto</button>
       </div>
-      <span class="muted small" id="icAtual"></span>
+      <span class="muted small" id="icAtual"></span><span class="muted small" style="margin-left:auto">Inteligência v1.1 · 08/12/2026</span>
     </div>
     <div id="icCorpo"><div class="card muted">Carregando…</div></div>
   </div>
@@ -1574,10 +1574,12 @@ function renderDeps() {
    Quem decide o acesso é a função ic-painel (confere o login e a lista da diretoria a cada chamada); aqui a aba só aparece depois do "sim" dela.
    Esta área lê indicadores e pacotes mascarados e registra a conferência. Não envia nada para fora, não liga o analista e não mexe no atendimento. ---------- */
 const IC_FN = SUPABASE_URL + '/functions/v1/ic-painel';
+let IC_SUSP = new Set(), IC_SI = -1;
 let INTEL_OK = false, IC_ABA = 'visao', IC_RES = null, IC_CASOS = [], IC_FILTRO = 'usabilidade', IC_PAC = null, IC_ORIG = null, IC_MODO = 'retrospectivo', IC_MSG = null;
 const IC_EST = { concluido: ['Concluído', 'ok'], em_andamento: ['Em andamento', ''], aguardando: ['Aguardando', 'parcial'], pendente: ['Pendente', 'cont'], bloqueado: ['Depende de autorização', 'resg'], conferido: ['Conferido', 'ok'], rejeitado: ['Rejeitado', 'resg'] };
 const icTag = (e) => { const x = IC_EST[e] || [e || '', 'cont']; return x[0] ? `<span class="tag ${x[1]}">${esc(x[0])}</span>` : ''; };
-const icCor = (t) => esc(t).replace(/\[[A-ZÇÃÕÉ_]+_\d+\]/g, (m) => `<span class="ic-cod${m.startsWith('[ENTIDADE_') ? ' s' : ''}">${m}</span>`);
+const icSusp = (m) => m.startsWith('[ENTIDADE_') || IC_SUSP.has(m);
+const icCor = (t) => esc(t).replace(/\[[A-ZÇÃÕÉ_]+_\d+\]/g, (m) => `<span class="ic-cod${icSusp(m) ? ' s' : ''}">${m}</span>`);
 const icData = (d) => d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) : '';
 async function icApi(body) {
   const { data: { session } } = await sb.auth.getSession(); if (!session) throw new Error('sem login');
@@ -1654,7 +1656,7 @@ function icListaHtml() {
   const v = icVisiveis(), at = IC_PAC && IC_PAC.amostra_id;
   return `<div class="ic-filtros">${[['usabilidade', 'Usabilidade'], ['pendentes', 'Pendentes'], ['suspeitas', 'Com suspeitas'], ['todos', 'Todos']].map(([k, n]) => `<button data-ic-filtro="${k}" class="${IC_FILTRO === k ? 'on' : ''}">${n}</button>`).join('')}</div>` +
     (v.map(c => { const r = icPac(c, 'retrospectivo'), o = icPac(c, 'operacional');
-      return `<button class="ic-caso ${at === c.id ? 'on' : ''}" data-ic-caso="${c.id}" data-ic-modo="${IC_MODO === 'operacional' && o ? 'operacional' : 'retrospectivo'}"><b>Caso ${c.id}${r && r.suspeitas ? ` <span class="tag parcial">${r.suspeitas} suspeita${r.suspeitas > 1 ? 's' : ''}</span>` : ''}</b>${icTag(r ? r.estado : 'pendente')}<small>${esc([String(c.grupo || '').replace(/_/g, ' '), c.conjunto === 'validacao' ? 'reserva de validação' : 'ajuste', r ? r.mensagens + ' mensagens' : '', o ? 'operacional: ' + o.estado : ''].filter(Boolean).join(' · '))}</small></button>`; }).join('') || '<p class="muted" style="padding:12px">Nenhum caso neste filtro.</p>');
+      return `<button class="ic-caso ${at === c.id ? 'on' : ''}" data-ic-caso="${c.id}" data-ic-modo="${IC_MODO === 'operacional' && o ? 'operacional' : 'retrospectivo'}"><b>Caso ${c.id}${r && r.suspeitas ? ` <span class="tag parcial">${r.suspeitas} suspeita${r.suspeitas > 1 ? 's' : ''}</span>` : ''}</b>${icTag(r ? r.estado : 'pendente')}<small>${esc([String(c.grupo || '').replace(/_/g, ' '), c.conjunto === 'validacao' ? 'reserva de validação' : 'ajuste', r ? r.mensagens + ' mensagens' : '', o ? 'operacional: ' + o.estado : ''].filter(Boolean).join(' · '))}${r ? `<br><span class="ic-mono">máscara ${esc(r.versao)} · ${esc(String(r.hash).slice(0, 12))}</span>` : ''}</small></button>`; }).join('') || '<p class="muted" style="padding:12px">Nenhum caso neste filtro.</p>');
 }
 async function icConferencia(caso, modo) {
   $('#icAtual').textContent = 'A conferência registra a revisão. Não autoriza envio.';
@@ -1671,7 +1673,9 @@ async function icCaso(id, modo) {
 }
 function icPacoteHtml() {
   const p = IC_PAC, c = p.conteudo || {}, x = c.contexto || {}, caso = IC_CASOS.find(k => k.id === p.amostra_id) || {};
-  const ents = (c.nomes_codificados || []).filter(n => n.tipo === 'entidade_nao_classificada');
+  const ents = (c.nomes_codificados || []).filter(n => n.tipo === 'entidade_nao_classificada' || n.deteccao);
+  IC_SUSP = new Set(ents.map(n => n.codigo)); IC_SI = -1;
+  const temS = (t) => (String(t || '').match(/\[[A-ZÇÃÕÉ_]+_\d+\]/g) || []).some(icSusp);
   const orig = {}; if (IC_ORIG) for (const o of IC_ORIG.mensagens || []) orig[o.id] = o.texto;
   const linha = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
   const outros = (p.problemas || []).filter(q => !/suspeita/.test(q));
@@ -1681,7 +1685,7 @@ function icPacoteHtml() {
       ${['retrospectivo', 'operacional'].filter(m => icPac(caso, m)).map(m => `<button class="btn ${m === p.modo ? 'primario' : ''}" data-ic-caso="${p.amostra_id}" data-ic-modo="${m}">${m === 'retrospectivo' ? 'Retrospectivo' : 'Operacional'}</button>`).join('')}
       ${icTag(p.estado)}<span class="ic-mono muted">máscara ${esc(p.versao)} · assinatura ${esc(String(p.hash).slice(0, 12))}</span><span class="muted small">preparado em ${dt(p.preparado_em)}${p.corte_em ? ' · corte em ' + dt(p.corte_em) : ''}</span></div>
     <div class="card"><h3 class="ic-h">Suspeitas para conferir (${ents.length})</h3>
-      ${ents.length ? `<div class="ic-chips">${ents.map(n => `<span class="ic-cod s">${esc(n.codigo)}${n.deteccao === 'inicio_de_frase' ? ' · início de frase' : ''}</span>`).join('')}</div><p class="muted small" style="margin:8px 0 0">São palavras que a máscara trocou por precaução. Compare com o original: se for nome de gente ou empresa, está certo; se for palavra comum, é excesso. As mensagens que as contêm têm a faixa amarela.</p>` : 'Nenhum termo ficou sem classificação neste pacote.'}
+      ${ents.length ? `<div class="ic-chips">${ents.map(n => `<span class="ic-cod s">${esc(n.codigo)}${n.deteccao === 'inicio_de_frase' ? ' · início de frase' : ''}</span>`).join('')}</div><div class="acoes" style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn" data-ic-susp="-1">Suspeita anterior</button><button class="btn" data-ic-susp="1">Próxima suspeita</button><span class="muted small" id="icSuspPos"></span></div><p class="muted small" style="margin:8px 0 0">São palavras que a máscara trocou por precaução. Compare com o original: se for nome de gente ou empresa, está certo; se for palavra comum, é excesso. As mensagens que as contêm têm a faixa amarela.</p>` : 'Nenhum termo foi marcado como suspeito neste pacote. Isso não dispensa a leitura: confira o pacote inteiro.'}
       ${outros.map(q => `<div class="ic-aviso erro" style="margin-top:8px">Problema apontado na preparação: ${esc(q)}</div>`).join('')}</div>
     <div class="card"><h3 class="ic-h">Metadados do pacote (também vão ao analista)</h3><dl class="ic-dl">
       ${linha('Modo', esc(c.modo) + ' · esquema ' + esc(c.esquema_pacote))}
@@ -1694,7 +1698,7 @@ function icPacoteHtml() {
       ${linha('Fuso', esc(x.fuso_horario || ''))}${linha('Fontes fora', esc(x.fontes_complementares || ''))}${linha('Avisos', (c.avisos || []).map(a => '• ' + esc(a)).join('\n'))}</dl>
       ${(c.eventos || []).length ? `<h3 class="ic-h" style="margin-top:14px">Eventos</h3><div class="ic-rol"><table><tr><th>Quando</th><th>Evento</th><th>De</th><th>Para</th><th>Fonte</th><th>Confiança</th></tr>${c.eventos.map(e => `<tr><td>${dt(e.quando)}</td><td>${esc(String(e.tipo || '').replace(/_/g, ' '))}</td><td>${icCor(e.de || '')}</td><td>${icCor(e.para || '')}</td><td>${esc(e.fonte || '')}</td><td>${esc(e.confianca || '')}</td></tr>`).join('')}</table></div>` : ''}</div>
     <div class="card"><div class="ic-cab" style="margin-bottom:6px"><h3 class="ic-h" style="margin:0">Mensagens mascaradas (${(c.mensagens || []).length})</h3><button class="btn" data-ic-original ${IC_ORIG ? 'disabled' : ''}>${IC_ORIG ? 'Original aberto' : 'Comparar com o original'}</button><span class="muted small">Abrir o original fica registrado com seu login e horário.</span></div>
-      ${(c.mensagens || []).map(m => `<div class="ic-msg ${/\[ENTIDADE_\d+\]/.test(m.texto || '') ? 's' : ''}"><div class="meta">${dt(m.quando)}<br>${icCor(m.autor || '')}<br>${esc(String(m.canal || '').replace(/_/g, ' '))}</div><div class="tx">${icCor(m.texto || '')}</div>${IC_ORIG ? `<div class="orig">${esc(orig[m.id] ?? '(original não localizado)')}</div>` : ''}</div>`).join('')}</div>
+      ${(c.mensagens || []).map(m => `<div class="ic-msg ${temS(m.texto) ? 's' : ''}"><div class="meta">${dt(m.quando)}<br>${icCor(m.autor || '')}<br>${esc(String(m.canal || '').replace(/_/g, ' '))}</div><div class="tx">${icCor(m.texto || '')}</div>${IC_ORIG ? `<div class="orig">${esc(orig[m.id] ?? '(original não localizado)')}</div>` : ''}</div>`).join('')}</div>
     ${IC_ORIG ? `<div class="card"><h3 class="ic-h">Códigos deste caso e o que substituem</h3><div class="ic-rol"><table><tr><th>Código</th><th>Tipo</th><th>Valor original</th></tr>${(IC_ORIG.codigos || []).map(k => `<tr><td>${icCor(k.codigo)}</td><td>${esc(k.tipo)}</td><td>${esc(k.valor)}</td></tr>`).join('')}</table></div></div>` : ''}
     <div class="card ic-dec"><h3 class="ic-h">Registrar a conferência deste pacote</h3>
       <label class="muted small" for="icObs">Observação (obrigatória para rejeitar)</label>
@@ -1706,7 +1710,7 @@ function icPacoteHtml() {
 }
 async function icOriginal() {
   try { IC_ORIG = await icApi({ acao: 'original', id: IC_PAC.amostra_id, modo: IC_PAC.modo }); } catch (e) { IC_MSG = ['Não foi possível abrir o original: ' + e.message, 'erro']; }
-  const y = scrollY; icPacoteHtml(); scrollTo(0, y);
+  const y = scrollY, si = IC_SI; icPacoteHtml(); IC_SI = si; scrollTo(0, y);
 }
 async function icDecidir(decisao) {
   const p = IC_PAC, obs = ($('#icObs').value || '').trim();
@@ -1761,6 +1765,7 @@ $('#p-intel').addEventListener('click', (e) => {
   else if ((b = q('[data-ic-ir]'))) { IC_ABA = b.dataset.icIr; icAbrir(); }
   else if ((b = q('[data-ic-filtro]'))) { IC_FILTRO = b.dataset.icFiltro; $('#icLista').innerHTML = icListaHtml(); }
   else if ((b = q('[data-ic-caso]'))) { const id = Number(b.dataset.icCaso), m = b.dataset.icModo || 'retrospectivo'; if (IC_ABA !== 'conferencia') { IC_ABA = 'conferencia'; document.querySelectorAll('#icSub button').forEach(x => x.classList.toggle('on', x.dataset.icAba === IC_ABA)); lembrarHash('#intel/conferencia'); icConferencia(id, m); } else icCaso(id, m); }
+  else if ((b = q('[data-ic-susp]'))) { const ms = [...document.querySelectorAll('#icDet .ic-msg.s')]; if (ms.length) { IC_SI = (IC_SI + Number(b.dataset.icSusp) + ms.length) % ms.length; if (IC_SI < 0) IC_SI = 0; ms[IC_SI].scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#icSuspPos').textContent = `mensagem ${IC_SI + 1} de ${ms.length} com suspeita`; } }
   else if (q('[data-ic-original]')) icOriginal();
   else if ((b = q('[data-ic-decidir]'))) icDecidir(b.dataset.icDecidir);
 });
