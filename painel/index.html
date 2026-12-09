@@ -451,7 +451,7 @@ body.so-meu .sc{display:none}
         <button data-ic-aba="analises">Análises</button>
         <button data-ic-aba="projeto">Projeto</button>
       </div>
-      <span class="muted small" id="icAtual"></span><span class="muted small" style="margin-left:auto">Inteligência v1.5 · 09/12/2026</span>
+      <span class="muted small" id="icAtual"></span><span class="muted small" style="margin-left:auto">Inteligência v1.6 · 09/12/2026</span>
     </div>
     <div id="icCorpo"><div class="card muted">Carregando…</div></div>
   </div>
@@ -1598,9 +1598,9 @@ async function acAbrir(h) {
   try {
     const primeira = !AC_MOD;   // voltar para a aba não refaz a tela: o caso aberto continua onde estava
     if (!AC_MOD) {
-      if (!document.querySelector('link[data-ac]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = './academy.css?v=1'; l.dataset.ac = '1'; document.head.appendChild(l); }
+      if (!document.querySelector('link[data-ac]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = './academy.css?v=2'; l.dataset.ac = '1'; document.head.appendChild(l); }
       raiz.innerHTML = '<p class="muted">Carregando…</p>';
-      AC_MOD = await import('./academy.js?v=1');
+      AC_MOD = await import('./academy.js?v=2');
       AC_MOD.iniciar({ raiz, api: acApi, hash: lembrarHash });
     }
     if (primeira || h) await AC_MOD.abrir(h || '#academy'); else lembrarHash(AC_MOD.onde());
@@ -1610,6 +1610,7 @@ async function acAbrir(h) {
 const IC_FN = SUPABASE_URL + '/functions/v1/ic-painel';
 let IC_SUSP = new Set(), IC_SI = -1;
 let IC_PAPEL = null, IC_OA = null;
+let IC_AN = null, IC_ANS = [], IC_ASEQ = 0;   // análise aberta na aba Análises e a lista delas
 let IC_SEQ = 0;   // cada abertura de caso ganha um número; resposta que chega de uma seleção anterior é descartada
 const IC_DIM = { diagnostico: '1. Diagnóstico', contexto: '2. Aproveitamento do contexto', agilidade: '3. Agilidade', comunicacao: '4. Clareza da comunicação', recomendacao: '5. Adequação da recomendação', persuasao: '6. Persuasão e demonstração de valor', objecoes: '7. Objeções e restrições', intencao: '8. Intenção e avanço para proposta', passagem: '9. Passagem de bastão', silencio: '10. Silêncio, pendências e retomada', conducao: '11. Condução do próximo passo', registro: '12. Registros e políticas' };
 const IC_NOTA = { nao_se_aplica: 'Não se aplica', evidencia_insuficiente: 'Evidência insuficiente' };
@@ -1807,8 +1808,18 @@ async function icDecidir(decisao) {
 
 async function icAnalises() {
   $('#icAtual').textContent = '';
-  try { if (!IC_RES) IC_RES = await icApi({ acao: 'resumo' }); IC_OA = await icApi({ acao: 'openai' }); } catch (e) { return icErro(e); }
-  const oa = IC_OA || {}, f = oa.ficticio, x = f && f.resultado;
+  const pedida = IC_AN, seqA = ++IC_ASEQ;
+  let f = null;
+  try {
+    if (!IC_RES) IC_RES = await icApi({ acao: 'resumo' }); IC_OA = await icApi({ acao: 'openai' });
+    IC_ANS = await icApi({ acao: 'analises' }).catch(() => []) || [];
+    // sem escolha do usuário: abre a análise real mais recente; se não houver, o último teste fictício
+    const alvo = pedida || (IC_ANS.find(a => a.lote !== 'ficticio' && a.situacao !== 'erro') || {}).id || null;
+    f = alvo ? await icApi({ acao: 'analise', id: alvo }) : (IC_OA || {}).ficticio;
+  } catch (e) { return icErro(e); }
+  if (seqA !== IC_ASEQ || IC_ABA !== 'analises') return;   // o usuário já pediu outra análise ou saiu da aba: esta resposta é antiga
+  const oa = IC_OA || {}, x = f && f.resultado, real = !!f && f.lote && f.lote !== 'ficticio';
+  const lista = !IC_ANS.length ? '' : `<div class="card" style="margin-bottom:14px"><h3 class="ic-h">Análises registradas (${IC_ANS.length})</h3><div class="ic-rol"><table><tr><th>Nº</th><th>Quando</th><th>Dados</th><th>Caso</th><th>Situação</th><th>Instruções</th><th>Custo</th><th></th></tr>${IC_ANS.map(a => `<tr${f && a.id === f.id ? ' style="background:rgba(0,0,0,.04)"' : ''}><td><b>${a.id}</b></td><td>${icDt(a.quando)}</td><td><span class="tag ${a.lote === 'ficticio' ? 'cont' : 'parcial'}">${a.lote === 'ficticio' ? 'fictício' : 'REAL'}</span></td><td>${a.caso ? 'Caso ' + a.caso + ' · ' + esc(a.modo) : (a.execucao ? esc(a.execucao) : 'teste')}</td><td><span class="tag ${a.situacao === 'ok' && a.utilizavel !== false ? 'ok' : 'resg'}">${a.situacao === 'ok' && a.utilizavel !== false ? 'utilizável' : a.situacao === 'erro' ? 'erro' : 'não utilizável'}</span></td><td>v${esc(a.instrucoes || '?')} · esq. ${esc(a.esquema || '?')}</td><td>US$ ${Number(a.custo_usd || 0).toFixed(4)}</td><td>${f && a.id === f.id ? '<span class="muted small">aberta</span>' : `<button class="btn" data-ic-analise="${a.id}">Abrir</button>`}</td></tr>`).join('')}</table></div></div>`;
   const nota = (v) => IC_NOTA[v] || (v + ' de 4');
   const sn = (v, sim, nao) => v === true ? sim : v === false ? nao : 'não confirmado';
   const usavel = !!f && (f.utilizavel === true || (f.utilizavel == null && f.situacao === 'ok'));   // análises antigas não têm o campo
@@ -1823,7 +1834,7 @@ async function icAnalises() {
     </div>`;
   const ev = (l) => (l || []).map(e => `<span class="ic-cod">${esc(e.ref)}</span> ${icCor(e.trecho || '')}`).join('<br>');
   const teste = !f ? '<div class="card ic-vazio"><b>Nenhum teste registrado</b>O analista ainda não rodou nem com dados fictícios.</div>' : `
-    <div class="ic-aviso ${usavel ? 'bom' : 'erro'}" style="margin-bottom:14px"><b>Teste com dados FICTÍCIOS</b> · conversa inventada, nenhuma pessoa ou empresa real.<br>
+    <div class="ic-aviso ${usavel ? 'bom' : 'erro'}" style="margin-bottom:14px"><b>${real ? 'Análise de atendimento REAL · caso ' + esc(String(f.caso ?? '?')) + ' · ' + esc(f.modo || '') : 'Teste com dados FICTÍCIOS'}</b> · ${real ? 'pacote mascarado; o analista só observa: não envia mensagem, não altera o Pipedrive nem o agente.' : 'conversa inventada, nenhuma pessoa ou empresa real.'}${real ? ` <button class="btn" data-ic-caso="${esc(String(f.caso))}" data-ic-modo="${esc(f.modo || 'retrospectivo')}" style="margin-left:6px">Ver o pacote deste caso</button>` : ''}<br>
       Análise nº ${esc(String(f.id ?? '?'))} · ${icDt(f.quando)} · esquema ${esc(f.esquema || '?')} · instruções ${esc([...new Set((f.instrucoes || []).map(i => 'v' + i.versao))].join(', ') || '?')}${f.execucao ? ' · execução ' + esc(f.execucao) : ''}<br>
       Formato do JSON: <b>${sn(f.formato_valido, 'válido', 'com problema')}</b> · Pacote, segundo o analista: <b>${sn(f.pacote_valido, 'válido', 'INVÁLIDO')}</b> · Conclusões: <b>${sn(f.utilizavel, 'utilizáveis', 'NÃO utilizáveis')}</b>${f.erro ? '<br>' + esc(f.erro) : ''}</div>
     ${usavel ? '' : '<div class="ic-aviso erro" style="margin-bottom:14px">Esta análise NÃO pode ser usada. O conteúdo abaixo fica só como registro do diagnóstico; as recomendações não estão aprovadas.</div>'}
@@ -1846,7 +1857,7 @@ async function icAnalises() {
         <div class="card"><h3 class="ic-h">Achados (${(x.achados || []).length})</h3>${(x.achados || []).map(a => `<div class="ic-item"><b>${icCor(a.observacao || '')}</b><span><span class="tag ${a.gravidade === 'alta' ? 'resg' : a.gravidade === 'media' ? 'parcial' : 'cont'}">gravidade ${esc(a.gravidade)}</span> <span class="tag cont">confiança ${esc(a.confianca)}</span></span><small>${esc(IC_DIM[a.dimensao] || a.dimensao)} · etapa: ${esc(a.etapa_responsavel)}<br>${ev(a.evidencias)}<br>Próxima ação: ${icCor(a.proxima_acao || '')}</small></div>`).join('') || '<span class="muted">Nenhum.</span>'}</div>
         ${(x.perguntas_para_luis || []).length ? `<div class="card"><h3 class="ic-h">Perguntas para você</h3>${x.perguntas_para_luis.map(q => `<div class="ic-item"><span>${icCor(q)}</span></div>`).join('')}</div>` : ''}
       </div></div>` : ''}`;
-  $('#icCorpo').innerHTML = `<div class="card" style="margin-bottom:14px"><div class="ic-cab"><h3 class="ic-h" style="margin:0">Análises com dados reais</h3><span class="tag ${oa.analises_reais === 0 ? 'ok' : 'resg'}">${num(oa.analises_reais)}</span><span class="muted small">Instruções registradas: ${esc([...new Set((oa.instrucoes || []).map(i => 'v' + i.versao))].join(', ') || 'nenhuma')}.</span></div>${estado}</div>${teste}`;
+  $('#icCorpo').innerHTML = `<div class="card" style="margin-bottom:14px"><div class="ic-cab"><h3 class="ic-h" style="margin:0">Análises com dados reais</h3><span class="tag ${oa.analises_reais === 0 ? 'ok' : 'resg'}">${num(oa.analises_reais)}</span><span class="muted small">Instruções registradas: ${esc([...new Set((oa.instrucoes || []).map(i => 'v' + i.versao))].join(', ') || 'nenhuma')}.</span></div>${estado}</div>${lista}${teste}`;
 }
 async function icProjeto() {
   $('#icAtual').textContent = '';
@@ -1872,6 +1883,7 @@ $('#p-intel').addEventListener('click', (e) => {
   if ((b = q('[data-ic-aba]'))) { IC_ABA = b.dataset.icAba; icAbrir(); }
   else if ((b = q('[data-ic-ir]'))) { IC_ABA = b.dataset.icIr; icAbrir(); }
   else if ((b = q('[data-ic-filtro]'))) { IC_FILTRO = b.dataset.icFiltro; $('#icLista').innerHTML = icListaHtml(); }
+  else if ((b = q('[data-ic-analise]'))) { IC_AN = Number(b.dataset.icAnalise); icAnalises(); }
   else if ((b = q('[data-ic-caso]'))) { const id = Number(b.dataset.icCaso), m = b.dataset.icModo || 'retrospectivo'; if (IC_ABA !== 'conferencia') { IC_ABA = 'conferencia'; document.querySelectorAll('#icSub button').forEach(x => x.classList.toggle('on', x.dataset.icAba === IC_ABA)); lembrarHash('#intel/conferencia'); icConferencia(id, m); } else icCaso(id, m); }
   else if ((b = q('[data-ic-msg]'))) { e.preventDefault(); const alvo = document.getElementById('icm-' + b.dataset.icMsg); if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   else if ((b = q('[data-ic-susp]'))) { const ms = [...document.querySelectorAll('#icDet .ic-msg.s')]; if (ms.length) { IC_SI = (IC_SI + Number(b.dataset.icSusp) + ms.length) % ms.length; if (IC_SI < 0) IC_SI = 0; ms[IC_SI].scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#icSuspPos').textContent = `mensagem ${IC_SI + 1} de ${ms.length} com suspeita`; } }
