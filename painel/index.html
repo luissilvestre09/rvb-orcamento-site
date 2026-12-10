@@ -1720,11 +1720,21 @@ function icListaHtml() {
     (v.map(c => { const r = icPac(c, 'retrospectivo'), o = icPac(c, 'operacional');
       return `<button class="ic-caso ${at === c.id ? 'on' : ''}" data-ic-caso="${c.id}" data-ic-modo="${IC_MODO === 'operacional' && o ? 'operacional' : 'retrospectivo'}"><b>Caso ${c.id}${r && r.suspeitas ? ` <span class="tag parcial">${r.suspeitas} suspeita${r.suspeitas > 1 ? 's' : ''}</span>` : ''}</b>${icTag(r ? r.estado : 'pendente')}<small>${r ? icTec(r.tecnica) + ' ' : ''}${esc([String(c.grupo || '').replace(/_/g, ' '), c.conjunto === 'validacao' ? 'reserva de validação' : 'ajuste', r ? r.mensagens + ' mensagens' : '', o ? 'operacional: ' + o.estado : ''].filter(Boolean).join(' · '))}${r ? `<br><span class="ic-mono">máscara ${esc(r.versao)} · ${esc(String(r.hash).slice(0, 12))}</span>` : ''}</small></button>`; }).join('') || '<p class="muted" style="padding:12px">Nenhum caso neste filtro.</p>');
 }
+// Liberação automática, FASE 1 (sombra, Luis 10/12/2026): o robô decide em paralelo e NÃO libera nada. Só a diretoria vê a comparação.
+function icSombraHtml(s) {
+  const cor = (c) => c === 'LIBERAÇÃO INDEVIDA' ? 'resg' : /^concorda/.test(c) ? 'ok' : /^exceção a mais/.test(c) ? 'parcial' : 'cont';
+  const linhas = (s.casos || []).map(l => `<tr><td><b>${l.caso}</b></td><td>${l.robo ? `<span class="tag ${l.robo === 'liberaria' ? 'ok' : 'parcial'}">${l.robo === 'liberaria' ? 'liberaria' : 'fila humana'}</span>` : '<span class="muted small">não avaliado</span>'}</td><td class="small">${esc((l.motivos || []).slice(0, 4).map(m => m.detalhe).join(' · '))}${(l.motivos || []).length > 4 ? ` · +${l.motivos.length - 4}` : ''}</td><td>${l.humano ? icTag(l.humano) : '<span class="muted small">pendente</span>'}</td><td><span class="tag ${cor(l.comparacao)}">${esc(l.comparacao)}</span></td><td><button class="btn" style="padding:2px 10px" data-ic-caso="${l.caso}" data-ic-modo="retrospectivo">Abrir</button></td></tr>`).join('');
+  return `<div class="card" style="margin-bottom:14px"><h3 class="ic-h">Liberação automática · Fase 1 (sombra)</h3>
+    <p class="muted small" style="margin:0 0 8px">O robô aplica os filtros de privacidade e a segunda checagem (dados reais do negócio procurados no pacote mascarado) e diz o que faria. <b>Não libera nada.</b> Você, ou o revisor autorizado, continua conferindo. Os ${s.meta_validacao_inicial} casos são validação inicial; avançar de fase depende da sua aprovação.</p>
+    <div class="ic-trava"><span>Comparados</span><span class="tag">${s.comparados}</span><span>Concordâncias</span><span class="tag ok">${s.concordancias}</span><span>Exceções a mais</span><span class="tag parcial">${s.excecoes_a_mais}</span><span>Liberações indevidas</span><span class="tag ${s.indevidas ? 'resg' : 'ok'}">${s.indevidas}</span></div>
+    <div class="ic-rol" style="margin-top:8px"><table><tr><th>Caso</th><th>Robô</th><th>Por quê</th><th>Humano</th><th>Comparação</th><th></th></tr>${linhas || '<tr><td colspan="6" class="muted">Nenhum caso avaliado ainda.</td></tr>'}</table></div></div>`;
+}
 async function icConferencia(caso, modo) {
   $('#icAtual').textContent = 'A conferência registra a revisão. Não autoriza envio.';
   try { IC_CASOS = await icApi({ acao: 'lista' }) || []; } catch (e) { return icErro(e); }
-  $('#icCorpo').innerHTML = `<div class="ic-conf"><nav class="ic-lista" id="icLista"></nav><div class="ic-det" id="icDet"><div class="card muted">Escolha um caso na lista. A fila começa pelos casos que a revisão técnica marcou.</div></div></div>`;
+  $('#icCorpo').innerHTML = `<div id="icSombra"></div><div class="ic-conf"><nav class="ic-lista" id="icLista"></nav><div class="ic-det" id="icDet"><div class="card muted">Escolha um caso na lista. A fila começa pelos casos que a revisão técnica marcou.</div></div></div>`;
   $('#icLista').innerHTML = icListaHtml();
+  if (IC_PAPEL === 'diretoria') icApi({ acao: 'sombra' }).then(s => { const el = $('#icSombra'); if (el && s) el.innerHTML = icSombraHtml(s); }).catch(() => {});
   if (caso) icCaso(caso, modo || 'retrospectivo');
 }
 async function icCaso(id, modo) {
