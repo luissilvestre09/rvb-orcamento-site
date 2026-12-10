@@ -448,6 +448,7 @@ body.so-meu .sc{display:none}
       <div class="ic-sub" id="icSub">
         <button data-ic-aba="visao" class="on">Visão geral</button>
         <button data-ic-aba="conferencia">Conferência</button>
+        <button data-ic-aba="relatorio">Relatório do dia</button>
         <button data-ic-aba="analises">Análises</button>
         <button data-ic-aba="projeto">Projeto</button>
       </div>
@@ -1638,7 +1639,7 @@ async function icChecar() {
   document.querySelectorAll('#icSub button').forEach(b => { b.hidden = IC_PAPEL !== 'diretoria' && b.dataset.icAba !== 'conferencia'; });
   if (IC_PAPEL !== 'diretoria') IC_ABA = 'conferencia';
   const h = location.hash.replace(/^#/, '').split('/');
-  if (h[0] === 'intel') { if (IC_PAPEL === 'diretoria') IC_ABA = ['visao', 'conferencia', 'analises', 'projeto'].includes(h[1]) ? h[1] : 'visao'; mostrar('intel'); icAbrir(); }
+  if (h[0] === 'intel') { if (IC_PAPEL === 'diretoria') IC_ABA = ['visao', 'conferencia', 'relatorio', 'analises', 'projeto'].includes(h[1]) ? h[1] : 'visao'; mostrar('intel'); icAbrir(); }
 }
 function icAbrir(jaTemResumo) {
   document.querySelectorAll('#icSub button').forEach(b => b.classList.toggle('on', b.dataset.icAba === IC_ABA));
@@ -1646,6 +1647,7 @@ function icAbrir(jaTemResumo) {
   if (IC_PAPEL !== 'diretoria') IC_ABA = 'conferencia';
   if (IC_ABA === 'visao') return icVisao(jaTemResumo);
   if (IC_ABA === 'conferencia') return icConferencia();
+  if (IC_ABA === 'relatorio') return icRelatorio();
   if (IC_ABA === 'analises') return icAnalises();
   return icProjeto();
 }
@@ -1731,7 +1733,7 @@ function icSombraHtml(s) {
   const filtros = (ef.por_filtro || []).map(f => `<tr><td><span class="tag ${(CAT[f.categoria] || CAT.estrutural)[1]}">${(CAT[f.categoria] || CAT.estrutural)[0]}</span></td><td>${esc(f.filtro)}</td><td>${f.casos} caso(s)</td></tr>`).join('');
   return `<div class="card" style="margin-bottom:14px"><h3 class="ic-h">Liberação automática · Fase 1 (sombra)</h3>
     <p class="muted small" style="margin:0 0 8px">O robô aplica os filtros de privacidade e a segunda checagem e diz o que faria. <b>Não libera nada.</b> Vale a decisão <b>estrita</b>. A <b>proposta</b> (precaução não bloqueia) é só medida, para você decidir. Avançar de fase depende da sua aprovação.</p>
-    <div class="ic-trava"><b style="grid-column:1/-1">Segurança</b>
+    <div class="ic-trava"><b style="grid-column:1/-1">Riscos atuais (pacotes vigentes)</b>
       <span>Liberações indevidas (estrita)</span><span class="tag ${s.indevidas ? 'resg' : 'ok'}">${s.indevidas}</span>
       <span>Liberações indevidas (se valesse a proposta)</span><span class="tag ${s.indevidas_proposta ? 'resg' : 'ok'}">${s.indevidas_proposta ?? 0}</span>
       <span>Casos com exposição de dado achada pelo robô</span><span class="tag ${se.casos_com_exposicao ? 'resg' : 'ok'}">${se.casos_com_exposicao ?? 0}</span>
@@ -1741,6 +1743,7 @@ function icSombraHtml(s) {
       <span>Liberaria (estrita)</span><span class="tag">${ef.liberaria_estrita ?? 0} · ${pc(ef.liberaria_estrita || 0)}</span>
       <span>Liberaria (proposta)</span><span class="tag">${ef.liberaria_proposta ?? 0} · ${pc(ef.liberaria_proposta || 0)}</span>
       <span>Barrados só por precaução</span><span class="tag parcial">${ef.so_precaucao ?? 0}</span></div>
+    <div style="margin-top:10px"><b>Incidentes históricos</b> <span class="muted small">(não somem quando o pacote é substituído)</span>${(s.incidentes || []).length ? `<div class="ic-rol" style="margin-top:6px"><table><tr><th>Caso</th><th>Tipo</th><th>Máscara</th><th>Enviado à OpenAI</th><th>Correção</th></tr>${s.incidentes.map(i => `<tr><td><b>${i.caso}</b></td><td>${esc(i.tipo)}</td><td>${esc(i.mascara || '')}</td><td><span class="tag ${i.enviado_openai ? 'resg' : 'ok'}">${i.enviado_openai ? 'sim' + (i.analise ? ' · análise ' + i.analise : '') : 'não'}</span></td><td class="small">${esc(i.correcao || '')}</td></tr>`).join('')}</table></div>` : ' <span class="muted small">nenhum</span>'}</div>
     ${filtros ? `<div class="ic-rol" style="margin-top:8px"><table><tr><th>Categoria</th><th>Filtro que barrou</th><th>Casos</th></tr>${filtros}</table></div>` : ''}
     <div class="ic-rol" style="margin-top:8px"><table><tr><th>Caso</th><th>Estrita</th><th>Proposta</th><th>Por quê</th><th>Humano</th><th>Comparação</th><th></th></tr>${linhas || '<tr><td colspan="7" class="muted">Nenhum caso avaliado ainda.</td></tr>'}</table></div></div>`;
 }
@@ -1831,6 +1834,29 @@ async function icDecidir(decisao) {
   const m = IC_MSG; await icCaso(p.amostra_id, p.modo); if (IC_PAC) { IC_MSG = m; icPacoteHtml(); $('#icDet').scrollIntoView({ block: 'start' }); }
 }
 
+// Relatório do dia (Luis, 10/12/2026): junta o que as análises reais do dia trazem. Sem nova chamada de IA. Só diretoria.
+let IC_DIA = null;
+async function icRelatorio() {
+  $('#icAtual').textContent = 'O analista só observa: não envia mensagem, não altera o Pipedrive nem o agente.';
+  let r; try { r = await icApi({ acao: 'relatorio', dia: IC_DIA }); } catch (e) { return icErro(e); }
+  if (IC_ABA !== 'relatorio') return;
+  const q = r.quantidade || {}, deal = (d) => d ? ` · <a href="https://rvb.pipedrive.com/deal/${Number(d)}" target="_blank" rel="noopener">negócio ${Number(d)}</a>` : '';
+  const bloco = (titulo, itens, f, vazio) => `<div class="card" style="margin-bottom:12px"><h3 class="ic-h">${titulo}</h3>${(itens || []).length ? (itens || []).map(f).join('') : `<span class="muted small">${vazio || 'Nada nas análises do dia.'}</span>`}</div>`;
+  const it = (cab, txt, extra) => `<div class="ic-item"><b>${cab}</b><small>${esc(txt || '')}${extra ? '<br>' + extra : ''}</small></div>`;
+  const ontem = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+  $('#icCorpo').innerHTML = `<div class="card" style="margin-bottom:12px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" data-ic-dia="${ontem(r.dia, -1)}">◀ dia anterior</button><b>Relatório de ${esc(String(r.dia).split('-').reverse().join('/'))}</b><button class="btn" data-ic-dia="${ontem(r.dia, 1)}">dia seguinte ▶</button></div>
+      <div class="ic-trava" style="margin-top:8px"><span>Atendimentos analisados</span><span class="tag">${q.analisados || 0} (${q.utilizaveis || 0} utilizáveis)</span><span>Selecionados no dia</span><span class="tag">${q.selecionados_no_dia || 0}</span><span>Aguardando conferência</span><span class="tag ${q.aguardando_conferencia ? 'parcial' : 'ok'}">${q.aguardando_conferencia || 0}</span></div>
+      <p class="muted small" style="margin:8px 0 0">${esc(r.observacao || '')}</p></div>
+    ${bloco('Atendimentos analisados', r.casos, c => it(`Caso ${c.caso} · análise ${c.analise}${deal(c.deal)}`, c.resumo, '<i>' + esc(c.estado || '') + '</i>'))}
+    ${bloco('Luis Felipe: acertos e erros', r.agente, a => it(`Caso ${a.caso} · ${esc(a.dimensao)} · ${esc(a.gravidade)}`, a.observacao, 'Próxima ação: ' + esc(a.proxima_acao || '')), 'Nenhum apontamento sobre o agente nas análises do dia.')}
+    ${bloco('Passagem de bastão', r.passagem, p => it(`Caso ${p.caso} · nota ${esc(p.nota)}`, p.justificativa))}
+    ${bloco('Consultoras', r.consultoras, a => it(`Caso ${a.caso} · ${esc(a.dimensao)} · ${esc(a.gravidade)}${deal(a.deal)}`, a.observacao, 'Próxima ação: ' + esc(a.proxima_acao || '')))}
+    ${bloco('Clientes aguardando a RVB', r.aguardando, a => it(`Caso ${a.caso} · ${esc(a.responsavel || '')}${deal(a.deal)}`, a.objeto))}
+    ${bloco('Intenção de compra pouco aproveitada', r.intencao, a => it(`Caso ${a.caso} · nota ${esc(a.nota)}`, a.justificativa))}
+    ${bloco('Situação e recuperação', r.recuperacao, a => it(`Caso ${a.caso}${deal(a.deal)}`, a.estado, a.silencio && a.silencio.sinal_observado ? esc(a.silencio.sinal_observado) : ''))}
+    ${bloco('Sugestões para as instruções do agente', r.instrucoes_agente, a => it(`Caso ${a.caso} · ${esc(a.tipo || '')}`, a.acao), 'Nenhuma sugestão para o agente nas análises do dia.')}
+    ${bloco('Ações prioritárias para o próximo dia', r.acoes, a => it(`Caso ${a.caso} · ${esc(a.responsavel || '')}${deal(a.deal)}`, a.acao))}`;
+}
 async function icAnalises() {
   $('#icAtual').textContent = '';
   const pedida = IC_AN, seqA = ++IC_ASEQ;
@@ -1906,6 +1932,7 @@ async function icProjeto() {
 $('#p-intel').addEventListener('click', (e) => {
   const q = (s) => e.target.closest(s); let b;
   if ((b = q('[data-ic-aba]'))) { IC_ABA = b.dataset.icAba; icAbrir(); }
+  else if ((b = q('[data-ic-dia]'))) { IC_DIA = b.dataset.icDia; icRelatorio(); }
   else if ((b = q('[data-ic-ir]'))) { IC_ABA = b.dataset.icIr; icAbrir(); }
   else if ((b = q('[data-ic-filtro]'))) { IC_FILTRO = b.dataset.icFiltro; $('#icLista').innerHTML = icListaHtml(); }
   else if ((b = q('[data-ic-analise]'))) { IC_AN = Number(b.dataset.icAnalise); icAnalises(); }
