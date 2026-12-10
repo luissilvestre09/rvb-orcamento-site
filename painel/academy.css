@@ -160,3 +160,14 @@
   .ac-cr { grid-template-columns:22px minmax(0, 1fr) auto; } .ac-cr .muted { grid-column:2 / -1; text-align:left; }
   .ac-modo-l { grid-template-columns:72px 1fr; } .ac-modo-l .muted { grid-column:1 / -1; text-align:left; }
 }
+/* Histórico exato x resposta recomendada (10/12/2026): dois blocos que não se confundem. */
+.ac-hist, .ac-rec { border-radius:10px; padding:9px 11px; margin:8px 0; }
+.ac-hist { background:#F4F5F7; border:1px dashed #B8BEC9; }
+.ac-rec { background:#F1FAF4; border:1px solid #BFE6CD; }
+.ac-ref-t { font-size:13px; font-weight:700; color:var(--navy); margin-bottom:6px; display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.ac-hist-bolhas { background:#E9E4DC; }
+.ac-bolha.ac-hist-b { background:#fff; border:1px solid #D7DCE3; }
+.ac-hist-tipo { font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:2px; }
+.ac-ref-l { display:grid; grid-template-columns:150px 1fr; gap:8px; font-size:14px; margin-top:6px; }
+.ac-ref-l > span { font-weight:700; color:var(--muted); font-size:12.5px; }
+@media (max-width:560px) { .ac-ref-l { grid-template-columns:1fr; gap:2px; } }

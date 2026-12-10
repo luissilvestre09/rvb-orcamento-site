@@ -252,7 +252,7 @@ async function enviar(acao) {
       DEV = null; desenharCaso();
       const ok = RAIZ.querySelector('.ac-passo-cab'); if (ok) ok.insertAdjacentHTML('afterend', '<div class="ac-registrada" role="status">Resposta registrada. A avaliação vem no fim.</div>');
     } else {
-      EST.feitos.push({ ...p, pontos_obtidos: d.devolutiva.pontos, detalhe: d.devolutiva.detalhe, didatica: d.devolutiva.didatica, acertou: d.devolutiva.acertou });
+      EST.feitos.push({ ...p, pontos_obtidos: d.devolutiva.pontos, detalhe: d.devolutiva.detalhe, didatica: d.devolutiva.didatica, referencia: d.devolutiva.referencia, acertou: d.devolutiva.acertou });
       EST.atual = d.proximo; if (d.resultado) { EST.resultado = d.resultado; EST.tentativa.status = 'concluida'; EST.tentativa.nota = d.resultado.nota; EST.pode_praticar = true; }
       DEV = { passo: p, dev: d.devolutiva };
       desenharCaso();
@@ -286,14 +286,30 @@ function ondeMelhorar(x, did, acertou) {
     ${prejudica ? `<div><b>Por que prejudicaria a venda</b><div>${br(prejudica)}</div></div>` : ''}
     ${como ? `<div><b>Como agir melhor</b><div>${br(como)}</div></div>` : ''}</div>`;
 }
+/** Conversa real, texto exato: uma bolha por mensagem enviada (bloco com parágrafos continua uma bolha só). */
+const TIPO_MSG = { audio: 'Áudio, transcrição', foto: 'Imagem', doc: 'Documento', video: 'Vídeo' };
+function blocoHistorico(h) {
+  if (!h) return '';
+  const msgs = (h.msgs || []).map((m) => `<div class="ac-bolha ac-hist-b">${m.tipo ? `<div class="ac-hist-tipo">${esc(TIPO_MSG[m.tipo] || m.tipo)}</div>` : ''}${br(m.x)}${m.h ? `<div class="ac-msg-h">${esc(m.h)}</div>` : ''}</div>`).join('');
+  return `<div class="ac-hist"><div class="ac-ref-t"><span class="tag ac-real">Histórico</span> Na conversa real · texto exato${(h.msgs || []).length > 1 ? `, ${h.msgs.length} mensagens` : (h.msgs || []).length ? ', 1 mensagem' : ''}</div>
+    ${msgs ? `<div class="ac-bolhas ac-hist-bolhas">${msgs}</div>` : ''}${h.nota ? `<div class="ac-ref-l"><span>Observação</span><div>${br(h.nota)}</div></div>` : ''}
+    ${h.observado ? `<div class="ac-ref-l"><span>Resultado observado</span><div>${br(h.observado)}</div></div>` : ''}
+    ${h.hipotese ? `<div class="ac-ref-l"><span>Hipótese comercial</span><div>${br(h.hipotese)}</div></div>` : ''}</div>`;
+}
+/** Resposta pela metodologia atual: um jeito de escrever, não a reprodução literal exigida. */
+function blocoRecomendada(l) {
+  if (!l || !l.length) return '';
+  return `<div class="ac-rec"><div class="ac-ref-t"><span class="tag ok">Resposta recomendada</span> Metodologia atual · um jeito de escrever, não o único</div>${bolhas(l, 'mini')}</div>`;
+}
 /** Explicação do passo: curta, com "Para entender melhor" para quem quiser aprofundar. */
-function cartaoDidatico(d) {
+function cartaoDidatico(d, semBaloes) {
   if (!d) return '';
+  const aplicar = d.baloes && !semBaloes ? bolhas(d.baloes, 'mini') : d.aplicar ? br(d.aplicar) : '';
   return `<div class="ac-did"><div class="ac-did-t">Entenda este momento</div>
     <div class="ac-did-l"><span>O que a cliente demonstrou</span><div>${br(d.sinal)}</div></div>
     <div class="ac-did-l"><span>Oportunidade ou risco</span><div>${br(d.risco)}</div></div>
     ${(d.tecnicas || []).length ? `<div class="ac-did-l"><span>Técnica que se aplica</span><div>${d.tecnicas.map((t) => `<div class="ac-tec"><b>${esc(t.nome)}</b>: ${br(t.porque)}</div>`).join('')}</div></div>` : ''}
-    <div class="ac-did-l"><span>Como aplicar</span><div>${d.baloes ? bolhas(d.baloes, 'mini') : br(d.aplicar)}</div></div>
+    ${aplicar ? `<div class="ac-did-l"><span>${d.baloes && !semBaloes ? 'Resposta recomendada (metodologia atual)' : 'Como aplicar'}</span><div>${aplicar}</div></div>` : ''}
     ${d.evitar ? `<div class="ac-did-l evitar"><span>Evite</span><div>${br(d.evitar)}</div></div>` : ''}
     ${d.aprofundar ? `<details class="ac-aprof"><summary>Para entender melhor</summary><div>${br(d.aprofundar)}</div></details>` : ''}
     <div class="ac-licao"><b>Lição prática:</b> ${br(d.licao)}</div></div>`;
@@ -303,18 +319,18 @@ function dimensoes(l) {
   return `<ul class="ac-crit ac-dims">${l.map((k) => { const [s, c] = DIM[k.nota] || ['?', 'no']; return `<li class="${c}"><b>${s}</b> ${esc(k.nome)}${k.nota === 'nao_se_aplica' ? ' <span class="muted small">(não se aplica aqui)</span>' : ''}${k.justificativa ? `<div class="ac-crit-j">${esc(k.justificativa)}</div>` : ''}</li>`; }).join('')}</ul>`;
 }
 function devolutiva(d, botao) {
-  const x = d.detalhe || {}; let corpo = '';
+  const x = d.detalhe || {}, ref = d.referencia || null; let corpo = '';
   if (x.tipo === 'escolha') corpo = x.opcoes.map((o) => `<div class="ac-dev-op${o.melhor ? ' melhor' : ''}${o.escolhida ? ' sua' : ''}">
-      <div class="ac-dev-tags">${o.escolhida ? '<span class="tag">Sua resposta</span>' : ''}${o.melhor ? '<span class="tag ok">Resposta recomendada</span>' : ''}${o.critico ? `<span class="tag resg">Erro crítico: ${esc(o.critico)}</span>` : ''}${o.real ? '<span class="tag ac-real">Foi o que aconteceu na conversa real</span>' : ''}</div>
-      <div class="ac-dev-t">${br(o.t)}</div><div class="ac-dev-w">${br(o.why)}</div></div>`).join('');
+      <div class="ac-dev-tags">${o.escolhida ? '<span class="tag">Sua resposta</span>' : ''}${o.melhor ? '<span class="tag ok">Resposta recomendada</span>' : ''}${o.critico ? `<span class="tag resg">Erro crítico: ${esc(o.critico)}</span>` : ''}${o.real ? '<span class="tag ac-real">Baseada na conversa real</span>' : ''}</div>
+      <div class="ac-dev-t">${br(o.t)}</div><div class="ac-dev-w">${br(o.why)}</div></div>`).join('') + (ref ? blocoHistorico(ref.historico) : '');
   if (x.tipo === 'multipla') corpo = x.opcoes.map((o) => { const ok = o.certo === o.marcada; return `<div class="ac-dev-op ${ok ? 'certo' : 'errado'}">
       <div class="ac-dev-t"><b>${ok ? '✓' : '✗'}</b> ${br(o.t)} <span class="muted small">${o.certo ? '· devia marcar' : '· não devia marcar'}${o.marcada ? ' · você marcou' : ''}</span></div><div class="ac-dev-w">${br(o.why)}</div></div>`; }).join('');
   if (x.tipo === 'guiada') corpo = `<div class="ac-dev-sua"><span class="tag">Sua mensagem</span>${bolhas(x.baloes && x.baloes.length ? x.baloes : paraBaloes(x.texto))}</div>
       ${x.acerto ? `<div class="ac-acerto"><b>Acerto:</b> ${br(x.acerto)}</div>` : ''}
       ${dimensoes(x.dimensoes)}${x.dimensoes && x.dimensoes.length ? '' : criterios(x.criterios)}
       ${x.comentario ? `<div class="ac-dev-real">${br(x.comentario)}</div>` : ''}
-      <div class="ac-dev-op melhor"><div class="ac-dev-tags"><span class="tag ok">Um jeito de escrever</span>${x.modelo_real ? '<span class="tag ac-real">É a mensagem enviada na conversa real</span>' : ''}</div>${bolhas(paraBaloes(x.modelo), 'mini')}</div>
-      ${x.real ? `<div class="ac-dev-real">${br(x.real)}</div>` : ''}<p class="muted small">${x.avaliador === 'ia' ? 'Correção feita por IA, pelo sentido, e conferida pelas regras do caso.' : 'A IA não respondeu: correção só pelos critérios automáticos, com revisão do gestor.'}</p>`;
+      ${ref ? blocoHistorico(ref.historico) + blocoRecomendada(ref.recomendada) + (!ref.historico && x.real ? `<div class="ac-dev-real">${br(x.real)}</div>` : '')
+        : `<div class="ac-dev-op melhor"><div class="ac-dev-tags"><span class="tag ok">Um jeito de escrever</span></div>${bolhas(paraBaloes(x.modelo), 'mini')}</div>${x.real ? `<div class="ac-dev-real">${br(x.real)}</div>` : ''}`}<p class="muted small">${x.avaliador === 'ia' ? 'Correção feita por IA, pelo sentido, e conferida pelas regras do caso.' : 'A IA não respondeu: correção só pelos critérios automáticos, com revisão do gestor.'}</p>`;
   if (x.tipo === 'pipedrive') { const g = x.registro; corpo = `<div class="ac-dev-sua"><span class="tag">Seu registro</span><div>Situação: <b>${esc(g.status || '–')}</b>${g.motivo ? ' · motivo: ' + esc(g.motivo) : ''}<br>
       Atividade: ${g.atividade ? esc(g.atividade.tipo) + ' em ' + esc(g.atividade.data.split('-').reverse().join('/')) + (g.atividade.hora ? ' às ' + esc(g.atividade.hora) : ', sem hora') : 'nenhuma'}<br>Nota: ${g.nota ? br(g.nota) : '<i>vazia</i>'}</div></div>
       ${criterios(x.criterios)}${x.explicacao ? `<div class="ac-dev-real">${br(x.explicacao)}</div>` : ''}`; }
@@ -322,7 +338,7 @@ function devolutiva(d, botao) {
   const pe = botao === 'seguir' ? `<div class="ac-acoes"><button class="btn primario" data-ac="seguir">${EST.atual ? 'Continuar' : 'Ver o resumo do caso'}</button></div>`
     : botao === 'pratica' ? `<div class="ac-acoes"><button class="btn primario" data-ac="praticar" data-passo="${esc(d.passo_id)}">Praticar de novo</button><button class="btn" data-ac="voltar-res">Voltar ao resumo</button></div>` : '';
   return `<div class="card ac-dev"><div class="ac-dev-cab">${selo(d.pontos, d.max, crit)}<span class="ac-dev-res ${acertou ? 'ok' : 'no'}">${acertou ? 'Boa decisão' : crit ? 'Erro crítico' : 'Dá para melhorar'}</span></div>
-    ${avisosCorrecao(x)}${ondeMelhorar(x, d.didatica, acertou)}${corpo}${cartaoDidatico(d.didatica)}${pe}</div>`;
+    ${avisosCorrecao(x)}${ondeMelhorar(x, d.didatica, acertou)}${corpo}${cartaoDidatico(d.didatica, x.tipo === 'guiada' && ref && (ref.recomendada || []).length)}${pe}</div>`;
 }
 function criterios(l) { if (!l || !l.length) return ''; return `<ul class="ac-crit">${l.map((k) => `<li class="${k.ok ? 'ok' : k.parcial ? 'meio' : 'no'}"><b>${k.ok ? '✓' : k.parcial ? '½' : '✗'}</b> ${esc(k.texto)}${k.justificativa ? `<div class="ac-crit-j">${esc(k.justificativa)}</div>` : ''}</li>`).join('')}</ul>`; }
 
@@ -397,7 +413,7 @@ function desenharResultado() {
     ${EST.feitos.map((f) => { const x = f.detalhe || {}, pend = (x.criticos || []).length || x.revisao; const podeRev = EST.pode_revisar && x.tipo === 'guiada' && pend;
       const prat = (f.praticas || []).length ? `<div class="ac-prat-h"><b>Praticou de novo:</b> ${f.praticas.map((q) => `<span class="ac-pts ${q.pontos >= q.max * 0.8 ? 'ok' : q.pontos >= q.max * 0.5 ? 'meio' : 'baixo'}">${q.pontos} de ${q.max} · ${dt(q.em)}</span>`).join(' ')}</div>` : '';
       return `<details class="card ac-rev"${pend ? ' open' : ''}><summary><span class="ac-passo-n">${f.idx + 1}</span><b>${esc(f.titulo)}</b><span class="tag cont">${f.grupo === 'escrita' ? 'Mensagem escrita' : f.grupo === 'pipedrive' ? 'Pipedrive' : 'Leitura'}</span>${(x.criticos || []).length ? '<span class="tag resg">Erro crítico</span>' : ''}${x.revisao ? '<span class="tag parcial">Em revisão</span>' : ''}<span class="sp"></span>${selo(f.pontos_obtidos, f.pontos, (x.criticos || []).length)}</summary>
-      <div class="ac-duas"><div class="ac-material">${f.material.map(material).join('')}</div><div class="ac-exerc"><div class="ac-perg-t">${br(f.exercicio.pergunta)}</div>${prat}${devolutiva({ pontos: f.pontos_obtidos, max: f.pontos, detalhe: x, didatica: f.didatica, acertou: f.acertou, passo_id: f.id }, '')}${podeRev ? formRevisao(f) : ''}</div></div></details>`; }).join('')}` : ''}`;
+      <div class="ac-duas"><div class="ac-material">${f.material.map(material).join('')}</div><div class="ac-exerc"><div class="ac-perg-t">${br(f.exercicio.pergunta)}</div>${prat}${devolutiva({ pontos: f.pontos_obtidos, max: f.pontos, detalhe: x, didatica: f.didatica, referencia: f.referencia, acertou: f.acertou, passo_id: f.id }, '')}${podeRev ? formRevisao(f) : ''}</div></div></details>`; }).join('')}` : ''}`;
   window.scrollTo({ top: 0 });
 }
 async function abrirRevisao(id, semCarregar) {
