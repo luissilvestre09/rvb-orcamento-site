@@ -1723,11 +1723,26 @@ function icListaHtml() {
 // Liberação automática, FASE 1 (sombra, Luis 10/12/2026): o robô decide em paralelo e NÃO libera nada. Só a diretoria vê a comparação.
 function icSombraHtml(s) {
   const cor = (c) => c === 'LIBERAÇÃO INDEVIDA' ? 'resg' : /^concorda/.test(c) ? 'ok' : /^exceção a mais/.test(c) ? 'parcial' : 'cont';
-  const linhas = (s.casos || []).map(l => `<tr><td><b>${l.caso}</b></td><td>${l.robo ? `<span class="tag ${l.robo === 'liberaria' ? 'ok' : 'parcial'}">${l.robo === 'liberaria' ? 'liberaria' : 'fila humana'}</span>` : '<span class="muted small">não avaliado</span>'}</td><td class="small">${esc((l.motivos || []).slice(0, 4).map(m => m.detalhe).join(' · '))}${(l.motivos || []).length > 4 ? ` · +${l.motivos.length - 4}` : ''}</td><td>${l.humano ? icTag(l.humano) : '<span class="muted small">pendente</span>'}</td><td><span class="tag ${cor(l.comparacao)}">${esc(l.comparacao)}</span></td><td><button class="btn" style="padding:2px 10px" data-ic-caso="${l.caso}" data-ic-modo="retrospectivo">Abrir</button></td></tr>`).join('');
+  const CAT = { exposicao: ['exposição de dado', 'resg'], precaucao: ['precaução (nada chega ao analista)', 'parcial'], estrutural: ['estrutural', 'cont'] };
+  const se = s.seguranca || {}, ef = s.eficiencia || {}, av = ef.avaliados || 0, pc = (n) => av ? Math.round(100 * n / av) + '%' : '0%';
+  const dec = (d) => d ? `<span class="tag ${d === 'liberaria' ? 'ok' : 'parcial'}">${d === 'liberaria' ? 'liberaria' : 'fila'}</span>` : '<span class="muted small">não avaliado</span>';
+  const mot = (l) => { const g = {}; (l.motivos || []).forEach(m => { (g[m.categoria || 'estrutural'] = g[m.categoria || 'estrutural'] || []).push(m.detalhe); }); return Object.keys(g).map(k => `<span class="tag ${(CAT[k] || CAT.estrutural)[1]}">${(CAT[k] || CAT.estrutural)[0]}</span> ${esc(g[k].slice(0, 3).join(' · '))}${g[k].length > 3 ? ' · +' + (g[k].length - 3) : ''}`).join('<br>'); };
+  const linhas = (s.casos || []).map(l => `<tr><td><b>${l.caso}</b><br><span class="muted small">máscara ${esc(l.mascara_versao || '?')}</span></td><td>${dec(l.robo)}</td><td>${dec(l.proposta)}</td><td class="small">${mot(l)}</td><td>${l.humano ? icTag(l.humano) : '<span class="muted small">pendente</span>'}</td><td><span class="tag ${cor(l.comparacao)}">${esc(l.comparacao)}</span></td><td><button class="btn" style="padding:2px 10px" data-ic-caso="${l.caso}" data-ic-modo="retrospectivo">Abrir</button></td></tr>`).join('');
+  const filtros = (ef.por_filtro || []).map(f => `<tr><td><span class="tag ${(CAT[f.categoria] || CAT.estrutural)[1]}">${(CAT[f.categoria] || CAT.estrutural)[0]}</span></td><td>${esc(f.filtro)}</td><td>${f.casos} caso(s)</td></tr>`).join('');
   return `<div class="card" style="margin-bottom:14px"><h3 class="ic-h">Liberação automática · Fase 1 (sombra)</h3>
-    <p class="muted small" style="margin:0 0 8px">O robô aplica os filtros de privacidade e a segunda checagem (dados reais do negócio procurados no pacote mascarado) e diz o que faria. <b>Não libera nada.</b> Você, ou o revisor autorizado, continua conferindo. Os ${s.meta_validacao_inicial} casos são validação inicial; avançar de fase depende da sua aprovação.</p>
-    <div class="ic-trava"><span>Comparados</span><span class="tag">${s.comparados}</span><span>Concordâncias</span><span class="tag ok">${s.concordancias}</span><span>Exceções a mais</span><span class="tag parcial">${s.excecoes_a_mais}</span><span>Liberações indevidas</span><span class="tag ${s.indevidas ? 'resg' : 'ok'}">${s.indevidas}</span></div>
-    <div class="ic-rol" style="margin-top:8px"><table><tr><th>Caso</th><th>Robô</th><th>Por quê</th><th>Humano</th><th>Comparação</th><th></th></tr>${linhas || '<tr><td colspan="6" class="muted">Nenhum caso avaliado ainda.</td></tr>'}</table></div></div>`;
+    <p class="muted small" style="margin:0 0 8px">O robô aplica os filtros de privacidade e a segunda checagem e diz o que faria. <b>Não libera nada.</b> Vale a decisão <b>estrita</b>. A <b>proposta</b> (precaução não bloqueia) é só medida, para você decidir. Avançar de fase depende da sua aprovação.</p>
+    <div class="ic-trava"><b style="grid-column:1/-1">Segurança</b>
+      <span>Liberações indevidas (estrita)</span><span class="tag ${s.indevidas ? 'resg' : 'ok'}">${s.indevidas}</span>
+      <span>Liberações indevidas (se valesse a proposta)</span><span class="tag ${s.indevidas_proposta ? 'resg' : 'ok'}">${s.indevidas_proposta ?? 0}</span>
+      <span>Casos com exposição de dado achada pelo robô</span><span class="tag ${se.casos_com_exposicao ? 'resg' : 'ok'}">${se.casos_com_exposicao ?? 0}</span>
+      <span>…dos quais já conferidos por pessoa</span><span class="tag ${se.exposicao_em_caso_conferido_por_humano ? 'resg' : 'ok'}">${se.exposicao_em_caso_conferido_por_humano ?? 0}</span>
+      <b style="grid-column:1/-1;margin-top:6px">Eficiência</b>
+      <span>Casos avaliados</span><span class="tag">${av}</span>
+      <span>Liberaria (estrita)</span><span class="tag">${ef.liberaria_estrita ?? 0} · ${pc(ef.liberaria_estrita || 0)}</span>
+      <span>Liberaria (proposta)</span><span class="tag">${ef.liberaria_proposta ?? 0} · ${pc(ef.liberaria_proposta || 0)}</span>
+      <span>Barrados só por precaução</span><span class="tag parcial">${ef.so_precaucao ?? 0}</span></div>
+    ${filtros ? `<div class="ic-rol" style="margin-top:8px"><table><tr><th>Categoria</th><th>Filtro que barrou</th><th>Casos</th></tr>${filtros}</table></div>` : ''}
+    <div class="ic-rol" style="margin-top:8px"><table><tr><th>Caso</th><th>Estrita</th><th>Proposta</th><th>Por quê</th><th>Humano</th><th>Comparação</th><th></th></tr>${linhas || '<tr><td colspan="7" class="muted">Nenhum caso avaliado ainda.</td></tr>'}</table></div></div>`;
 }
 async function icConferencia(caso, modo) {
   $('#icAtual').textContent = 'A conferência registra a revisão. Não autoriza envio.';
