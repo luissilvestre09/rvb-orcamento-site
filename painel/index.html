@@ -1599,9 +1599,9 @@ async function acAbrir(h) {
   try {
     const primeira = !AC_MOD;   // voltar para a aba não refaz a tela: o caso aberto continua onde estava
     if (!AC_MOD) {
-      if (!document.querySelector('link[data-ac]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = './academy.css?v=5'; l.dataset.ac = '1'; document.head.appendChild(l); }
+      if (!document.querySelector('link[data-ac]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = './academy.css?v=6'; l.dataset.ac = '1'; document.head.appendChild(l); }
       raiz.innerHTML = '<p class="muted">Carregando…</p>';
-      AC_MOD = await import('./academy.js?v=5');
+      AC_MOD = await import('./academy.js?v=6');
       AC_MOD.iniciar({ raiz, api: acApi, hash: lembrarHash });
     }
     if (primeira || h) await AC_MOD.abrir(h || '#academy'); else lembrarHash(AC_MOD.onde());

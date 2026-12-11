@@ -260,22 +260,27 @@ function exercicio(p, sim) {
   if (e.tipo === 'guiada') corpo = editorBaloes() + `<p class="muted small">A mensagem é lida por IA, pelo sentido: decisão comercial, precisão, condução do próximo passo (quando há uma decisão pendente) e tamanho e tom. Não precisa perguntar em toda mensagem nem usar nome de técnica. Promessa que não dá para cumprir, informação técnica sem confirmação e condição não autorizada impedem a aprovação.</p>`;
   if (e.tipo === 'pipedrive') {
     const ag = e.agora ? `${e.agora.slice(11, 16)} de ${e.agora.slice(8, 10)}/${e.agora.slice(5, 7)}/${e.agora.slice(0, 4)}` : '';
+    const opc = (l, sel) => l.map((x) => `<option${x === sel ? ' selected' : ''}>${esc(x)}</option>`).join('');
     corpo = `<div class="ac-pd">
-    <div class="ac-pd-t">Pipedrive de treino <span>nada aqui vai para o Pipedrive real</span></div>
-    <div class="ac-pd-l"><span>Situação do negócio</span><div class="ac-seg">
+    <div class="ac-pd-t">Pipedrive de treino <span>mesmos motivos, etapas e tipos do Pipedrive da RVB · nada aqui vai para o Pipedrive real</span></div>
+    ${e.negocio ? `<div class="ac-pd-neg"><b>${esc(e.negocio)}</b>${e.etapa_atual ? ` · funil Vendas · etapa atual: ${esc(e.etapa_atual)}` : ''}</div>` : ''}
+    <div class="ac-pd-l"><span>1. Situação do negócio</span><div class="ac-seg">
       <label><input type="radio" name="acst" value="aberto"><span>Aberto</span></label>
       <label><input type="radio" name="acst" value="ganho"><span>Ganho</span></label>
       <label><input type="radio" name="acst" value="perdido"><span>Perdido</span></label></div></div>
-    <div class="ac-pd-l" id="acMotivoL" hidden><span>Motivo da perda</span><select id="acMotivo"><option value="">Escolha</option>${e.motivos.map((m) => `<option>${esc(m)}</option>`).join('')}</select></div>
+    <div class="ac-pd-l" id="acEtapaL" hidden><span>Etapa</span><select id="acEtapa" aria-label="Etapa do funil">${opc(e.etapas || [], e.etapa_atual)}</select></div>
+    <div class="ac-pd-l" id="acMotivoL" hidden><span>2. Motivo da perda</span><div><select id="acMotivo" aria-label="Motivo da perda"><option value="">Escolha</option>${(e.motivos || []).map((m) => `<option value="${esc(m.codigo)}">${esc(m.rotulo)}</option>`).join('')}</select>
+      ${EST.modo === 'simulacao' ? '' : '<div class="ac-pd-dica" id="acMotivoDica" hidden></div>'}</div></div>
+    <div class="ac-pd-l" id="acConcL" hidden><span>Concorrente</span><select id="acConc" aria-label="Concorrente"><option value="">Escolha</option>${opc(e.concorrentes || [])}</select></div>
     <div class="ac-pd-l"><span>Nota do negócio</span><textarea id="acNota" rows="3" maxlength="1500" placeholder="O que aconteceu e o que foi combinado"></textarea></div>
     <div class="ac-pd-l"><span>Próxima atividade</span><label class="ac-chk"><input type="checkbox" id="acTem" checked> Criar atividade</label>
       <div class="ac-pd-ativ" id="acAtiv">
-        <select id="acTipo" aria-label="Tipo da atividade"><option>WhatsApp</option><option>Ligação</option><option>E-mail</option><option>Tarefa</option></select>
+        <select id="acTipo" aria-label="Tipo da atividade">${opc(e.tipos || ['Follow-up'])}</select>
         <label class="ac-campo">Data<input type="text" id="acData" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off"></label>
-        <label class="ac-campo">Hora (24 h)<input type="text" id="acHora" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off"></label>
+        <label class="ac-campo">Hora (se combinada)<input type="text" id="acHora" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off"></label>
         <input type="text" id="acAssunto" maxlength="120" placeholder="Assunto da atividade">
         ${ag ? `<div class="muted small ac-agora">Neste caso, agora são ${ag}. A atividade precisa ficar depois disso.</div>` : ''}</div></div>
-    <p class="muted small ac-pd-dica">Registre o que a conversa mostrou: se ainda há oportunidade, o negócio fica aberto com a próxima atividade; se não há, ele é encerrado com o motivo verdadeiro.</p>
+    <p class="muted small ac-pd-dica-g">Primeiro decida: ainda existe oportunidade? Se sim, o negócio fica aberto, na etapa certa, com a próxima atividade. Se não, ele é perdido com o código do motivo verdadeiro e a nota que esse código pede.</p>
   </div>`;
   }
   const rot = e.tipo === 'pipedrive' ? 'Salvar no Pipedrive de treino' : sim ? 'Enviar e seguir' : e.tipo === 'guiada' ? 'Enviar para correção' : 'Responder';
@@ -295,10 +300,12 @@ function lerResposta(p) {
   }
   const st = q('input[name=acst]:checked'); if (!st) throw new Error('Marque a situação do negócio.');
   if (st.value === 'perdido' && !q('#acMotivo').value) throw new Error('Escolha o motivo da perda.');
+  if (st.value === 'perdido' && q('#acMotivo').value === '21' && !q('#acConc').value) throw new Error('Preencha o campo Concorrente (use "Não foi informado" se o cliente não disse).');
   const tem = q('#acTem').checked, dataTxt = q('#acData').value.trim(), hora = q('#acHora').value.trim();
   if (tem && !dataIso(dataTxt)) throw new Error('Informe a data da atividade completa, no formato dia/mês/ano. Exemplo: 09/12/2026.');
   if (tem && hora && !/^\d{2}:\d{2}$/.test(hora)) throw new Error('Informe a hora com quatro números, no formato 24 horas. Exemplo: 09:30 ou 14:00.');
-  return { status: st.value, motivo: q('#acMotivo').value || null, nota: q('#acNota').value.trim(),
+  return { status: st.value, etapa: st.value === 'aberto' ? q('#acEtapa').value : null, motivo: st.value === 'perdido' ? q('#acMotivo').value || null : null,
+    concorrente: st.value === 'perdido' && q('#acMotivo').value === '21' ? q('#acConc').value || null : null, nota: q('#acNota').value.trim(),
     atividade: { tem, tipo: q('#acTipo').value, data: dataIso(dataTxt), hora, assunto: q('#acAssunto').value.trim() } };
 }
 async function enviar(acao) {
@@ -399,8 +406,8 @@ function devolutiva(d, botao) {
       ${ref ? blocoHistorico(ref.historico) + blocoRecomendada(ref.recomendada) + (!ref.historico && x.real ? `<div class="ac-dev-real">${br(x.real)}</div>` : '')
         : `<div class="ac-dev-op melhor"><div class="ac-dev-tags"><span class="tag ok">Um jeito de escrever</span></div>${bolhas(paraBaloes(x.modelo), 'mini')}</div>${x.real ? `<div class="ac-dev-real">${br(x.real)}</div>` : ''}`}<p class="muted small">${x.avaliador === 'ia' ? 'Correção feita por IA, pelo sentido, e conferida pelas regras do caso.' : 'A IA não respondeu: correção só pelos critérios automáticos, com revisão do gestor.'}</p>`;
   if (x.tipo === 'pipedrive') { const g = x.registro; corpo = `<div class="ac-dev-sua"><span class="tag">Seu registro</span><div>Situação: <b>${esc(g.status || '–')}</b>${g.motivo ? ' · motivo: ' + esc(g.motivo) : ''}<br>
-      Atividade: ${g.atividade ? esc(g.atividade.tipo) + ' em ' + esc(g.atividade.data.split('-').reverse().join('/')) + (g.atividade.hora ? ' às ' + esc(g.atividade.hora) : ', sem hora') : 'nenhuma'}<br>Nota: ${g.nota ? br(g.nota) : '<i>vazia</i>'}</div></div>
-      ${criterios(x.criterios)}${x.explicacao ? `<div class="ac-dev-real">${br(x.explicacao)}</div>` : ''}`; }
+      ${g.etapa ? 'Etapa: ' + esc(g.etapa) + '<br>' : ''}${g.concorrente ? 'Concorrente: ' + esc(g.concorrente) + '<br>' : ''}Atividade: ${g.atividade ? esc(g.atividade.tipo) + ' em ' + esc(g.atividade.data.split('-').reverse().join('/')) + (g.atividade.hora ? ' às ' + esc(g.atividade.hora) : ', sem hora') : 'nenhuma'}<br>Nota: ${g.nota ? br(g.nota) : '<i>vazia</i>'}</div></div>
+      ${criterios(x.criterios)}${x.explicacao ? `<div class="ac-dev-real">${br(x.explicacao)}</div>` : ''}${x.nota_exemplo ? `<div class="ac-rec"><div class="ac-ref-t"><span class="tag ok">Exemplo de nota</span> um jeito de registrar, não o único</div><div class="ac-pd-nota-ex">${br(x.nota_exemplo)}</div></div>` : ''}`; }
   const crit = (x.criticos || []).length, acertou = d.acertou != null ? d.acertou : !crit && d.max > 0 && d.pontos / d.max >= 0.8;
   const pe = botao === 'seguir' ? `<div class="ac-acoes"><button class="btn primario" data-ac="seguir">${EST.atual ? 'Continuar' : 'Ver o resumo do caso'}</button></div>`
     : botao === 'pratica' ? `<div class="ac-acoes"><button class="btn primario" data-ac="praticar" data-passo="${esc(d.passo_id)}">Praticar de novo</button><button class="btn" data-ac="voltar-res">Voltar ao resumo</button></div>` : '';
@@ -582,7 +589,18 @@ async function aoClicar(ev) {
 }
 function aoMudar(ev) {
   const t = ev.target;
-  if (t.name === 'acst') { const l = RAIZ.querySelector('#acMotivoL'); if (l) l.hidden = t.value !== 'perdido'; }
+  if (t.name === 'acst') {
+    const l = RAIZ.querySelector('#acMotivoL'); if (l) l.hidden = t.value !== 'perdido';
+    const et = RAIZ.querySelector('#acEtapaL'); if (et) et.hidden = t.value !== 'aberto';
+    const c = RAIZ.querySelector('#acConcL'), mv = RAIZ.querySelector('#acMotivo'); if (c) c.hidden = !(t.value === 'perdido' && mv && mv.value === '21');
+  }
+  if (t.id === 'acMotivo') {
+    const c = RAIZ.querySelector('#acConcL'); if (c) c.hidden = t.value !== '21';
+    // dica do motivo escolhido (só no Aprender; a Simulação não tem dicas): a regra do código, nunca qual é o certo
+    const d = RAIZ.querySelector('#acMotivoDica'), p = PRAT ? PRAT.passo : EST && EST.atual;
+    const m = p && (p.exercicio.motivos || []).find((x) => x.codigo === t.value);
+    if (d) { d.hidden = !m; d.innerHTML = m ? `<b>Quando usar o ${esc(m.codigo)}:</b> ${esc(m.dica)}` : ''; }
+  }
   if (t.id === 'acTem') { const d = RAIZ.querySelector('#acAtiv'); if (d) d.hidden = !t.checked; }
 }
 /** Máscara de data (dd/mm/aaaa) e de hora (hh:mm) enquanto a pessoa digita. */

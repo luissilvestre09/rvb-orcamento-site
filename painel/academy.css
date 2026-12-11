@@ -154,7 +154,7 @@
 .ac-prat-h { font-size:13px; margin-bottom:8px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; } .ac-prat-h .ac-pts { font-size:12px; padding:2px 8px; }
 .ac-praticar .ac-acoes .btn { font-size:13px; }
 .ac-mini { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--soft); color:var(--muted); font-size:11px; font-weight:800; margin-right:4px; } .ac-mini.ok { background:#E3F6EA; color:#146C3B; }
-.ac-cel { white-space:nowrap; } .ac-pd-dica { margin:0; padding:8px 12px; border-top:1px solid #E3E8EE; }
+.ac-cel { white-space:nowrap; } .ac-pd-dica-g { margin:0; padding:8px 12px; border-top:1px solid #E3E8EE; }
 @media (max-width:860px) {
   .ac-modos { grid-template-columns:1fr; } .ac-did-l, .ac-sint-l { grid-template-columns:minmax(0, 1fr); gap:2px; }
   .ac-cr { grid-template-columns:22px minmax(0, 1fr) auto; } .ac-cr .muted { grid-column:2 / -1; text-align:left; }
@@ -200,3 +200,9 @@
 .ac-link { border:0; background:transparent; color:#C9D7F5; text-decoration:underline; cursor:pointer; font-size:12.5px; padding:4px 0; }
 .ac-dicas-b { border:1px solid var(--line); background:#fff; color:var(--navy); border-radius:999px; padding:4px 11px; font-weight:700; font-size:12.5px; cursor:pointer; margin-left:auto; }
 .ac-dicas-b + .ac-modo { margin-left:0; }
+
+/* Pipedrive de treino com a configuração real (10/12/2026) */
+.ac-pd-neg { padding:8px 12px; font-size:13px; color:var(--text); background:#fff; border-bottom:1px solid #E3E8EE; }
+.ac-pd-dica { margin-top:6px; padding:7px 10px; border-radius:10px; background:#F7FAFF; border:1px dashed #BFD3F2; font-size:12.5px; line-height:1.4; color:var(--navy); }
+.ac-pd-dica[hidden] { display:none; }
+.ac-pd-nota-ex { background:#fff; border-radius:10px; padding:8px 10px; font-size:13px; line-height:1.45; }
