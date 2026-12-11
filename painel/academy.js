@@ -23,6 +23,72 @@ const tagSit = (s, nota) => { const x = SITUACAO[s] || [s, 'cont']; return `<spa
 const DIM = { sim: ['✓', 'ok'], parcial: ['½', 'meio'], nao: ['✗', 'no'], nao_se_aplica: ['–', 'na'] };
 const MAX_BALOES = 6;
 
+/* ---------------- dicas (Luis, 10/12/2026) ----------------
+ * Técnica: ícone "i" ao lado do nome abre um balão com o que é, por que funciona e um exemplo de OUTRO caso.
+ *   O servidor só manda os verbetes (EST.conceitos) no Aprender e na Simulação já concluída.
+ * Navegação: na primeira vez, balões curtos apontam para os recursos da tela, um de cada vez.
+ *   "Entendi" fecha um; "Não mostrar mais" fecha todos; "Dicas da tela" reabre. Nunca durante a Simulação. */
+const conceito = (nome) => (EST && EST.conceitos ? EST.conceitos.find((c) => c.nome === nome) : null);
+const iconeC = (nome) => (conceito(nome) ? `<button type="button" class="ac-i" data-ac="conceito" data-c="${esc(nome)}" aria-label="O que é ${esc(nome)}" aria-haspopup="dialog">i</button>` : '');
+const comDicas = () => !!(EST && EST.conceitos);
+const simEmCurso = () => EST && EST.modo === 'simulacao' && !EST.resultado;
+function barraConceitos() {
+  const l = (EST.caso.tecnicas || []).filter(conceito);
+  if (!l.length || simEmCurso()) return '';
+  return `<div class="ac-conc"><span class="ac-conc-t">Técnicas deste caso</span>${l.map((n) => `<button type="button" class="ac-conc-b" data-ac="conceito" data-c="${esc(n)}" aria-haspopup="dialog">${esc(n)}<i aria-hidden="true">i</i></button>`).join('')}
+    <span class="ac-conc-n">Explicam a técnica, não a resposta deste passo.</span></div>`;
+}
+let POP = null;
+function fecharPop() { if (POP) { POP.remove(); POP = null; } RAIZ && RAIZ.querySelectorAll('[aria-expanded=true]').forEach((b) => b.setAttribute('aria-expanded', 'false')); }
+function abrirPop(botao) {
+  const ja = POP && POP.dataset.c === botao.dataset.c && botao.getAttribute('aria-expanded') === 'true';
+  fecharPop(); if (ja) return;
+  const c = conceito(botao.dataset.c); if (!c) return;
+  POP = document.createElement('div');
+  POP.className = 'ac-pop'; POP.dataset.c = c.nome; POP.setAttribute('role', 'dialog'); POP.setAttribute('aria-label', c.nome);
+  POP.innerHTML = `<div class="ac-pop-t"><b>${esc(c.nome)}</b><button type="button" class="ac-pop-x" aria-label="Fechar">×</button></div>
+    <div class="ac-pop-l"><span>O que é</span><div>${br(c.o_que)}</div></div>
+    <div class="ac-pop-l"><span>Por que funciona</span><div>${br(c.por_que)}</div></div>
+    ${c.exemplo ? `<div class="ac-pop-l"><span>Exemplo na RVB</span><div>${br(c.exemplo.texto)}${c.exemplo.caso ? `<div class="ac-pop-de">Do caso “${esc(c.exemplo.caso)}”</div>` : ''}</div></div>` : ''}`;
+  document.body.appendChild(POP);
+  botao.setAttribute('aria-expanded', 'true');
+  POP.querySelector('.ac-pop-x').addEventListener('click', fecharPop);
+  if (window.innerWidth < 640) { POP.classList.add('folha'); return; }
+  const r = botao.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 32);
+  POP.style.width = w + 'px';
+  POP.style.left = Math.max(16, Math.min(r.left + window.scrollX - 12, window.scrollX + window.innerWidth - w - 16)) + 'px';
+  POP.style.top = (r.bottom + window.scrollY + 8) + 'px';
+}
+document.addEventListener('click', (ev) => { if (POP && !POP.contains(ev.target) && !ev.target.closest('[data-ac=conceito]')) fecharPop(); });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fecharPop(); });
+
+const DICAS_NAV = [
+  { id: 'tecnicas', alvo: '.ac-conc', texto: 'Toque em uma técnica para ver o que ela é, por que funciona e um exemplo de outro caso. A resposta deste passo não aparece.' },
+  { id: 'baloes', alvo: '.ac-baloes-pe', texto: 'Cada balão é uma mensagem do WhatsApp. Em “+ Outro balão” você divide a resposta em mais mensagens, se a conversa pedir.' },
+  { id: 'enviar', alvo: '.ac-pergunta .ac-acoes', texto: 'Quando terminar, envie. A correção e a explicação do passo aparecem em seguida.' },
+  { id: 'explicacao', alvo: '.ac-did', antes: true, texto: 'Depois de cada resposta vem esta explicação: o que a cliente mostrou, a técnica e como aplicar. “Para entender melhor” abre o detalhe.' },
+  { id: 'praticar', alvo: '.ac-praticar', antes: true, texto: 'Os passos que ficaram fracos podem ser refeitos aqui. Não muda a nota: é para treinar.' },
+];
+const CHAVE_DICAS = 'ac-dicas-nav-v1';
+let DICAS_MEM = { vistos: [], off: false };
+function lerDicas() { try { const v = JSON.parse(localStorage.getItem(CHAVE_DICAS) || 'null'); if (v && Array.isArray(v.vistos)) DICAS_MEM = v; } catch (e) { /* sem armazenamento: fica na memória */ } return DICAS_MEM; }
+function gravarDicas(v) { DICAS_MEM = v; try { localStorage.setItem(CHAVE_DICAS, JSON.stringify(v)); } catch (e) { /* idem */ } }
+/** Mostra a próxima dica de navegação ainda não vista cujo alvo está na tela. Uma por vez, sem cobrir nada. */
+function dicasNav() {
+  RAIZ.querySelectorAll('.ac-dica').forEach((x) => x.remove());
+  if (!comDicas() || simEmCurso() || EST.pode_revisar) return;
+  const v = lerDicas(); if (v.off) return;
+  for (const d of DICAS_NAV) {
+    if (v.vistos.includes(d.id)) continue;
+    const alvo = RAIZ.querySelector(d.alvo);
+    if (!alvo || !alvo.offsetParent) continue;
+    alvo.insertAdjacentHTML(d.antes ? 'beforebegin' : 'afterend', `<div class="ac-dica ${d.antes ? 'baixo' : 'cima'}" role="note" data-dica="${d.id}">
+      <div>${esc(d.texto)}</div><div class="ac-dica-b"><button type="button" class="btn" data-ac="dica-ok" data-id="${d.id}">Entendi</button><button type="button" class="ac-link" data-ac="dica-off">Não mostrar mais</button></div></div>`);
+    return;
+  }
+}
+function botaoDicas() { return comDicas() && !simEmCurso() ? '<button type="button" class="ac-dicas-b" data-ac="dicas" title="Mostrar de novo as dicas da tela">? Dicas da tela</button>' : ''; }
+
 let RAIZ, API, HASH, INI = null, EST = null, DEV = null, PRAT = null, ENVIANDO = false, ONDE = '#academy', EU = null;
 /** Endereço da tela aberta agora (o painel regrava ao voltar para a aba, para o recarregar cair no mesmo lugar). */
 export const onde = () => ONDE;
@@ -155,7 +221,7 @@ function topoCaso() {
   return `<div class="ac-caso-cab">
     <button class="btn" data-ac="${outro ? 'equipe' : 'trilha'}">← ${outro ? 'Equipe' : 'Trilha'}</button>
     <div class="ac-caso-tit"><b>${esc(c.titulo)}</b><div class="muted small">${esc(c.cliente.nome)} · ${esc(c.cliente.empresa)} · ${esc(c.cliente.cidade)} · ${esc(c.canal)}${EST.revisao && t.nome ? ' · feito por ' + esc(t.nome) : EST.revisao ? ' · ' + esc(t.email) : ''}</div></div>
-    <span class="ac-modo ${sim ? 'sim' : 'apr'}">${sim ? 'Modo Simulação' : 'Modo Aprender'}</span>
+    ${botaoDicas()}<span class="ac-modo ${sim ? 'sim' : 'apr'}">${sim ? 'Modo Simulação' : 'Modo Aprender'}</span>
   </div>${trilhaEtapas(c.etapas, atual, feitas)}`;
 }
 function desenharCaso() {
@@ -167,9 +233,10 @@ function desenharCaso() {
     ${sim && !DEV && p.idx === 0 ? '<div class="ac-aviso ac-aviso-sim">Simulação: você conduz a conversa. Não aparece nota nem dica até o fim; a avaliação completa vem no último passo.</div>' : ''}
     <div class="ac-duas">
       <div class="ac-material">${p.material.map(material).join('')}<p class="muted small ac-rodape">Falas reais, com nomes de pessoas, empresas e cidades trocados. O que foi criado para o treino aparece marcado.</p></div>
-      <div class="ac-exerc">${DEV ? devolutiva(DEV.dev, 'seguir') : exercicio(p, sim)}</div>
+      <div class="ac-exerc">${DEV ? devolutiva(DEV.dev, 'seguir') : barraConceitos() + exercicio(p, sim)}</div>
     </div>`;
   window.scrollTo({ top: 0 });
+  dicasNav();
 }
 function material(m) {
   if (m.t === 'contexto') return `<div class="ac-contexto">${br(m.texto)}</div>`;
@@ -308,7 +375,7 @@ function cartaoDidatico(d, semBaloes) {
   return `<div class="ac-did"><div class="ac-did-t">Entenda este momento</div>
     <div class="ac-did-l"><span>O que a cliente demonstrou</span><div>${br(d.sinal)}</div></div>
     <div class="ac-did-l"><span>Oportunidade ou risco</span><div>${br(d.risco)}</div></div>
-    ${(d.tecnicas || []).length ? `<div class="ac-did-l"><span>Técnica que se aplica</span><div>${d.tecnicas.map((t) => `<div class="ac-tec"><b>${esc(t.nome)}</b>: ${br(t.porque)}</div>`).join('')}</div></div>` : ''}
+    ${(d.tecnicas || []).length ? `<div class="ac-did-l"><span>Técnica que se aplica</span><div>${d.tecnicas.map((t) => `<div class="ac-tec"><b>${esc(t.nome)}</b>${iconeC(t.nome)}: ${br(t.porque)}</div>`).join('')}</div></div>` : ''}
     ${aplicar ? `<div class="ac-did-l"><span>${d.baloes && !semBaloes ? 'Resposta recomendada (metodologia atual)' : 'Como aplicar'}</span><div>${aplicar}</div></div>` : ''}
     ${d.evitar ? `<div class="ac-did-l evitar"><span>Evite</span><div>${br(d.evitar)}</div></div>` : ''}
     ${d.aprofundar ? `<details class="ac-aprof"><summary>Para entender melhor</summary><div>${br(d.aprofundar)}</div></details>` : ''}
@@ -354,9 +421,10 @@ function desenharPratica() {
     <div class="ac-passo-cab"><span class="ac-passo-n">Praticar de novo</span><b>${esc(p.titulo)}</b><span class="muted small">Não muda a nota do caso; todas as tentativas ficam guardadas.</span></div>
     <div class="ac-duas">
       <div class="ac-material">${p.material.map(material).join('')}</div>
-      <div class="ac-exerc">${PRAT.dev ? devolutiva({ ...PRAT.dev, passo_id: p.id }, 'pratica') : exercicio(p, false)}</div>
+      <div class="ac-exerc">${PRAT.dev ? devolutiva({ ...PRAT.dev, passo_id: p.id }, 'pratica') : barraConceitos() + exercicio(p, false)}</div>
     </div>`;
   window.scrollTo({ top: 0 });
+  dicasNav();
 }
 
 /* ---------------- resultado e revisão ---------------- */
@@ -381,7 +449,7 @@ function painelSintese(s) {
   return `<div class="card ac-bloco ac-sint"><h3>Síntese do caso</h3>
     ${s.acerto ? `<div class="ac-sint-l ok"><span>Principal acerto</span><div>${br(s.acerto)}</div></div>` : ''}
     ${s.oportunidade ? `<div class="ac-sint-l no"><span>Principal oportunidade de melhoria</span><div>${br(s.oportunidade)}</div></div>` : ''}
-    ${s.tecnicas && s.tecnicas.length ? `<div class="ac-sint-l"><span>Técnicas deste caso</span><div class="ac-tecs">${s.tecnicas.map((t) => `<span>${esc(t)}</span>`).join('')}</div></div>` : ''}
+    ${s.tecnicas && s.tecnicas.length ? `<div class="ac-sint-l"><span>Técnicas deste caso</span><div class="ac-tecs">${s.tecnicas.map((t) => `<span>${esc(t)}${iconeC(t)}</span>`).join('')}</div></div>` : ''}
     ${s.licao ? `<div class="ac-sint-l"><span>Lição prática</span><div>${br(s.licao)}</div></div>` : ''}
     ${s.demonstradas && s.demonstradas.length ? `<div class="ac-sint-l"><span>Competências demonstradas</span><div>${s.demonstradas.map(esc).join(' · ')}</div></div>` : ''}
     ${s.desenvolver && s.desenvolver.length ? `<div class="ac-sint-l"><span>Competências a desenvolver</span><div>${s.desenvolver.map(esc).join(' · ')}</div></div>` : ''}</div>`;
@@ -415,6 +483,7 @@ function desenharResultado() {
       return `<details class="card ac-rev"${pend ? ' open' : ''}><summary><span class="ac-passo-n">${f.idx + 1}</span><b>${esc(f.titulo)}</b><span class="tag cont">${f.grupo === 'escrita' ? 'Mensagem escrita' : f.grupo === 'pipedrive' ? 'Pipedrive' : 'Leitura'}</span>${(x.criticos || []).length ? '<span class="tag resg">Erro crítico</span>' : ''}${x.revisao ? '<span class="tag parcial">Em revisão</span>' : ''}<span class="sp"></span>${selo(f.pontos_obtidos, f.pontos, (x.criticos || []).length)}</summary>
       <div class="ac-duas"><div class="ac-material">${f.material.map(material).join('')}</div><div class="ac-exerc"><div class="ac-perg-t">${br(f.exercicio.pergunta)}</div>${prat}${devolutiva({ pontos: f.pontos_obtidos, max: f.pontos, detalhe: x, didatica: f.didatica, referencia: f.referencia, acertou: f.acertou, passo_id: f.id }, '')}${podeRev ? formRevisao(f) : ''}</div></div></details>`; }).join('')}` : ''}`;
   window.scrollTo({ top: 0 });
+  dicasNav();
 }
 async function abrirRevisao(id, semCarregar) {
   if (!semCarregar) carregando();
@@ -484,6 +553,11 @@ async function telaEquipe() {
 async function aoClicar(ev) {
   const b = ev.target.closest('[data-ac]'); if (!b) return;
   const a = b.dataset.ac;
+  if (a === 'conceito') return abrirPop(b);
+  fecharPop();
+  if (a === 'dica-ok') { const v = lerDicas(); gravarDicas({ ...v, vistos: [...new Set([...v.vistos, b.dataset.id])] }); return dicasNav(); }
+  if (a === 'dica-off') { gravarDicas({ ...lerDicas(), off: true }); return dicasNav(); }
+  if (a === 'dicas') { gravarDicas({ vistos: [], off: false }); return dicasNav(); }
   try {
     if (a === 'trilha') return await telaTrilha();
     if (a === 'historico') return await telaHistorico();

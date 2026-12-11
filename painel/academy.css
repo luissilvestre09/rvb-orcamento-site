@@ -171,3 +171,32 @@
 .ac-ref-l { display:grid; grid-template-columns:150px 1fr; gap:8px; font-size:14px; margin-top:6px; }
 .ac-ref-l > span { font-weight:700; color:var(--muted); font-size:12.5px; }
 @media (max-width:560px) { .ac-ref-l { grid-template-columns:1fr; gap:2px; } }
+
+/* Dicas (10/12/2026): ícone de técnica, balão explicativo e dicas de navegação */
+.ac-i { display:inline-grid; place-items:center; width:18px; height:18px; margin:0 2px 0 5px; padding:0; border-radius:50%; border:1.5px solid var(--blue); background:#fff; color:var(--blue);
+  font:italic 800 11px/1 Georgia, serif; cursor:pointer; vertical-align:1px; position:relative; }
+.ac-i::after { content:''; position:absolute; inset:-9px; }  /* área de toque de 36 px */
+.ac-i:hover, .ac-i[aria-expanded=true] { background:var(--blue); color:#fff; }
+.ac-tecs .ac-i { width:16px; height:16px; font-size:10px; margin-right:-3px; }
+.ac-conc { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 10px; padding:8px 10px; border:1px dashed #BFD3F2; border-radius:12px; background:#F7FAFF; }
+.ac-conc-t { font-size:12px; font-weight:800; color:var(--navy); margin-right:2px; }
+.ac-conc-b, .ac-i { -webkit-tap-highlight-color:transparent; }
+.ac-conc-b { display:inline-flex; align-items:center; gap:6px; min-height:30px; border:1px solid #BFD3F2; background:#fff; color:var(--navy); border-radius:999px; padding:3px 6px 3px 11px; font-weight:700; font-size:12.5px; cursor:pointer; }
+.ac-conc-b i { display:grid; place-items:center; width:17px; height:17px; border-radius:50%; background:var(--blue); color:#fff; font:italic 800 10.5px/1 Georgia, serif; }
+.ac-conc-b:hover, .ac-conc-b[aria-expanded=true] { border-color:var(--blue); background:#EAF1FF; }
+.ac-conc-n { flex-basis:100%; font-size:11.5px; color:var(--muted); }
+.ac-pop { position:absolute; z-index:60; background:#fff; color:var(--text); border:1px solid var(--line); border-radius:14px; box-shadow:0 10px 30px rgba(16,36,94,.18); padding:12px 14px; font-size:13.5px; line-height:1.45; display:grid; gap:8px; }
+.ac-pop-t { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--navy); font-size:14.5px; }
+.ac-pop-x { border:0; background:transparent; font-size:22px; line-height:1; color:var(--muted); cursor:pointer; padding:2px 6px; }
+.ac-pop-l > span { display:block; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); margin-bottom:1px; }
+.ac-pop-de { font-size:11.5px; color:var(--muted); margin-top:3px; }
+.ac-pop.folha { position:fixed; left:0; right:0; bottom:0; top:auto; width:auto; max-height:70vh; overflow:auto; border-radius:16px 16px 0 0; padding:14px 16px calc(14px + env(safe-area-inset-bottom)); }
+.ac-dica { position:relative; margin:10px 0; background:var(--navy); color:#fff; border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.4; display:grid; gap:8px; box-shadow:0 6px 18px rgba(16,36,94,.2); }
+.ac-dica::before { content:''; position:absolute; left:22px; border:8px solid transparent; }
+.ac-dica.cima::before { top:-15px; border-bottom-color:var(--navy); }
+.ac-dica.baixo::before { bottom:-15px; border-top-color:var(--navy); }
+.ac-dica-b { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.ac-dica .btn { background:#fff; color:var(--navy); border-color:#fff; padding:4px 12px; }
+.ac-link { border:0; background:transparent; color:#C9D7F5; text-decoration:underline; cursor:pointer; font-size:12.5px; padding:4px 0; }
+.ac-dicas-b { border:1px solid var(--line); background:#fff; color:var(--navy); border-radius:999px; padding:4px 11px; font-weight:700; font-size:12.5px; cursor:pointer; margin-left:auto; }
+.ac-dicas-b + .ac-modo { margin-left:0; }
