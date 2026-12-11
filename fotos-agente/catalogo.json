@@ -1212,11 +1212,19 @@
       "legenda": ""
     },
     {
+      "id": "tamanhos-tendas-pessoa",
+      "arquivo": "tamanhos-tendas-pessoa.jpg",
+      "produto": "tenda inflável (tamanhos)",
+      "segmento": "tamanhos",
+      "descricao": "Card das 6 tendas com uma pessoa embaixo para dar a noção de tamanho: 2x2 (Tintas Irajá), 2,5x2,5 (Fitoplant), 3x3 (Drogarias Ultra Popular), 4x4 (Cresol), 5x5 (Rosa Plataformas) e 6x6 m (A4 Grupo). É o card que as consultoras usam (Luis, 11/12/2026). Mande quando o cliente perguntar de tamanho, medida ou 'qual cabe' de qualquer tenda, ou quando a dúvida for o tamanho da tenda clássica.",
+      "legenda": ""
+    },
+    {
       "id": "tamanhos-tendas",
       "arquivo": "tamanhos-tendas.jpg",
       "produto": "tenda inflável (tamanhos)",
       "segmento": "tamanhos",
-      "descricao": "Tamanhos de tenda com pessoa: 3x3, 4x4, 5x5, 6x6, 8x8 e 10x10 m. Mande quando o cliente perguntar os tamanhos da tenda. A 2,5x2,5 não aparece: ofereça em texto.",
+      "descricao": "Tamanhos maiores de tenda com pessoa: 3x3, 4x4, 5x5, 6x6, 8x8 e 10x10 m. Mande SÓ quando o cliente perguntar por tenda maior que 6x6 m; para tamanhos até 6x6 use tamanhos-tendas-pessoa.",
       "legenda": ""
     },
     {
